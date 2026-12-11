@@ -71,6 +71,9 @@ public sealed partial class SimulationRunner
     /// </summary>
     public CommandResult GoAshore() => GoAshore(null);
 
+    /// <summary>How many of the company's landing lines are told as they come ashore.</summary>
+    public const int LandfallLines = 2;
+
     private CommandResult GoAshore(string? atSite)
     {
         if (!CanGoAshore || Content.Shore is not { } shore)
@@ -160,6 +163,12 @@ public sealed partial class SimulationRunner
             new(ChronicleParameters.To, site.Name), new(ChronicleParameters.Need, people.Count.ToString(CultureInfo.InvariantCulture)),
             new(ChronicleParameters.Reason, anchored ? "anchored" : "wreck"),
         ]);
+        // The landing as two of them remember it (their threads).
+        foreach (var hand in WithThread(ThreadLandfall).Take(LandfallLines))
+        {
+            TellThread(hand, ThreadLandfall);
+        }
+
         return CommandResult.Ok();
     }
 

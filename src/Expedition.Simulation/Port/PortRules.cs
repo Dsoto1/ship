@@ -426,6 +426,12 @@ public sealed record PersonDefinition
     /// <summary>Things about them the captain can be told (by them, or by others): fact ID to text.</summary>
     public IReadOnlyList<PersonFact> Facts { get; init; } = [];
 
+    /// <summary>
+    /// Their thread through the expedition: what they say on an evening at sea, at the landing and when the
+    /// relief ship comes, deeper if the captain learned their story in port. Null for those who have none.
+    /// </summary>
+    public PersonThread? Thread { get; init; }
+
     /// <summary>A song of their own, sung in the tavern when someone calls for one, or null.</summary>
     public SongDefinition? Song { get; init; }
 
@@ -454,6 +460,32 @@ public sealed record SongDefinition
 
     /// <summary>What the captain learns of them by hearing it, for example a language: topic to level, seen for himself.</summary>
     public IReadOnlyDictionary<string, int> Shows { get; init; } = new Dictionary<string, int>();
+}
+
+/// <summary>A person's thread: a line for each of the voyage's turning points.</summary>
+public sealed record PersonThread
+{
+    /// <summary>An evening at sea.</summary>
+    public ThreadLine? Sea { get; init; }
+
+    /// <summary>Coming ashore.</summary>
+    public ThreadLine? Landfall { get; init; }
+
+    /// <summary>When the relief ship comes.</summary>
+    public ThreadLine? Relief { get; init; }
+}
+
+/// <summary>One line of a thread: said plainly, or the deeper line if the captain knows <see cref="Known"/>.</summary>
+public sealed record ThreadLine
+{
+    /// <summary>What is said or seen.</summary>
+    public required string Text { get; init; }
+
+    /// <summary>A fact about them (learned in port) that opens the deeper line, or null.</summary>
+    public string? Known { get; init; }
+
+    /// <summary>The line said instead when the captain knows the fact, or null.</summary>
+    public string? Deeper { get; init; }
 }
 
 /// <summary>Something about a person that can be told rather than seen.</summary>

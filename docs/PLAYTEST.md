@@ -121,6 +121,23 @@ Save with **Cmd + S** and load with **Cmd + L** at any point, or from the menu (
       through the surf, the company on the sand around her, then the ground. Esc or "Skip" cuts it short. Then the
       "Landfall at …" card.
 
+## New: the hands' threads (2026-12-11)
+
+```
+-- --menu=none --hire=6 --sea --seadays=3 --panel=chronicle
+-- --menu=none --hire=6 --sea --seadays=3 --arrive --goashore
+```
+
+- [ ] **Evenings at sea:** at 20:00 most evenings one hand says or does something that goes back to who they were in
+      port: a card ("Pons, of an evening") and a chronicle line. Each hand once.
+- [ ] **Deeper if you listened:** talk to Gil about his family (or Ximena about Mahenu, Don Fernán about Corvera)
+      before sailing, and their line at sea is a different, deeper one.
+- [ ] **The landing:** in the arrival scene two of the company are remembered coming ashore (Velho in the wash with
+      his chart case, Nuño lighting the first fire).
+- [ ] **The relief ship:** her card has a line for each of the company still alive.
+- [ ] **The boat:** the company sits in the boat on the way in, the captain in the stern.
+- [ ] **Long cards scroll:** the landfall and relief cards scroll inside the frame; the buttons stay on it.
+
 ## 0a. Menus and saving
 
 Launch with nothing after the `--` (or Godot's Run button).

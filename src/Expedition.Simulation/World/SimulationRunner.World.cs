@@ -1232,6 +1232,12 @@ public sealed partial class SimulationRunner
             new(ChronicleParameters.Reason, string.Join(", ", terms.Where(t => !t.Met).Select(t => t.Term))),
             new(ChronicleParameters.Level, logs.ToString(CultureInfo.InvariantCulture)),
         ]);
+        // Each of the company, as the relief ship finds them (their threads).
+        foreach (var hand in WithThread(ThreadRelief))
+        {
+            TellThread(hand, ThreadRelief);
+        }
+
         ReliefArrivals(world, Region);
     }
 

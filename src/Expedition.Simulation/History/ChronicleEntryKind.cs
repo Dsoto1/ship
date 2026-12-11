@@ -341,4 +341,7 @@ public enum ChronicleEntryKind
 
     /// <summary>Someone worn out went home on the relief ship when the charter was revoked (step P).</summary>
     WentHome,
+
+    /// <summary>A hand's thread came up: something said or done that goes back to who they were in port (parameters: to = sea/landfall/relief, reason = the line; character: who).</summary>
+    Confided,
 }

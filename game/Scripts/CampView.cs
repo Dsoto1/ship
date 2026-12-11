@@ -38,6 +38,9 @@ public partial class CampView : Node3D
     /// <summary>Where the boat is drawn up, in the camp's frame: the landing's stage.</summary>
     public Vector3 BoatHome => _boatHome;
 
+    /// <summary>Where a seat in the boat is now, in the camp's frame: <paramref name="seat"/> 0 is the stern, two abreast forward of it.</summary>
+    public Vector3 BoatSeat(int seat) => _boat.Position + _boat.Basis * new Vector3(seat == 0 ? 0 : (seat % 2 == 0 ? 0.28f : -0.28f), 0.12f, 1.6f - (seat + 1) / 2 * 0.85f);
+
     /// <summary>The landing being played (0 alongside the ship, 1 run up the sand), or null for the boat as the camp has it.</summary>
     public float? BoatComing { get; set; }
     private string _shown = "";

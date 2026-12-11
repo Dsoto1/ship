@@ -34,7 +34,7 @@ public partial class ArrivalSequence : CanvasLayer
     public float Progress => Mathf.Clamp(_clock / BeatSeconds, 0, 1);
 
     /// <summary>True once the company is on the sand: their figures are shown.</summary>
-    public bool Landed => Kind is "beach" or "ground" || !Playing;
+    public bool Landed => Kind is "beach" or "voice" or "ground" || !Playing;
 
     /// <summary>The arrival is over.</summary>
     public event Action? Finished;
@@ -109,8 +109,13 @@ public partial class ArrivalSequence : CanvasLayer
             ("boat", $"The boat goes in through the breakers, {captain?.Name ?? "the captain"} in the stern, {Spelled(Math.Max(1, ashore.Count - 1))} at the oars and the thwarts."),
             ("beach", $"They jump over into the wash and run her up the sand. {first?.Name ?? "Someone"} is the first to stand on the Ember Coast."
                 + (hurt > 0 ? $" {Capital(Spelled(hurt))} must be carried up." : "")),
-            ("ground", $"{Capital(Spelled(ashore.Count))} of them, and all they have: water to find, shelter to raise, a fire to keep. The forest stands silent above the sand."),
         };
+        // The landing as two of them remember it (their threads, told as they came ashore).
+        beats.AddRange(campaign.Chronicle.Entries
+            .Where(e => e.Kind == Expedition.Simulation.History.ChronicleEntryKind.Confided && e.Get(Expedition.Simulation.History.ChronicleParameters.To) == SimulationRunner.ThreadLandfall)
+            .Select(e => ("voice", e.Get(Expedition.Simulation.History.ChronicleParameters.Reason) ?? "")));
+        beats.Add(
+            ("ground", $"{Capital(Spelled(ashore.Count))} of them, and all they have: water to find, shelter to raise, a fire to keep. The forest stands silent above the sand."));
         return beats;
     }
 

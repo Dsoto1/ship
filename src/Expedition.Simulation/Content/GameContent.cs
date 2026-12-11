@@ -351,6 +351,20 @@ public sealed class GameContent
             errors.Add($"Port: '{person.Id}' is seen off by someone not in the port, or by a negative number of wavers.");
         }
 
+        // A thread's deeper line needs a fact of the person's own, told by one of their topics, to unlock it.
+        foreach (var person in rules.People.Where(p => p.Thread is not null))
+        {
+            var told = person.Conversation?.Topics.SelectMany(t => t.Tells).ToHashSet(StringComparer.Ordinal) ?? [];
+            foreach (var line in new[] { person.Thread!.Sea, person.Thread.Landfall, person.Thread.Relief }.OfType<Expedition.Simulation.Port.ThreadLine>())
+            {
+                if (string.IsNullOrWhiteSpace(line.Text) || (line.Known is { } known && (person.FactText(known) is null || !told.Contains(known)))
+                    || (line.Known is null) != (line.Deeper is null))
+                {
+                    errors.Add($"Port: '{person.Id}' has a thread line without text, or a deeper line whose fact is not theirs and told in a topic.");
+                }
+            }
+        }
+
         foreach (var seller in rules.Sellers.Where(s => !ids.Contains(s.Person)))
         {
             errors.Add($"Port: seller '{seller.Id}' is sold by '{seller.Person}', who is not one of the port's people.");

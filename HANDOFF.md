@@ -101,9 +101,10 @@ Everything in `docs/MILESTONES.md` up to and including these, newest last:
 - **One story (2026-12-11), from the owner's "the game feels disjointed":**
   - the charter letter opens a voyage (`CharterView.cs`, `--opening`);
   - "The charter" card in every phase (`Hud.RefreshChecklist`/`LaterChecks`);
-  - the arrival scene when going ashore (`ArrivalSequence.cs`, `CampView.BoatComing`).
-  Still proposed: carry the characters' threads across phases, a more active voyage, and showing what the
-  preparation bought.
+  - the arrival scene when going ashore (`ArrivalSequence.cs`, `CampView.BoatComing`);
+  - the hands' threads: lines at sea, at the landing and at the relief ship, deeper if you heard their
+    story in port (`docs/THREADS.md`).
+  Still proposed: a more active voyage, and showing what the preparation bought.
 
 ## What to do next: the owner's playtest results
 

@@ -866,7 +866,14 @@ public partial class Main : Node3D
 
                 // The arrival (ashore): no one on the sand until the boat is in; then the company stands about her.
                 var arriving = _arrival.Playing && _runner.Campaign.Camp is not null;
-                if (arriving && _arrival.Landed && _arrivalOrder.IndexOf(id) is var place and >= 0)
+                var inBoat = false;
+                if (arriving && !_arrival.Landed && _arrival.Kind == "boat" && _arrivalOrder.IndexOf(id) is var seat and >= 0 and < 9)
+                {
+                    // In the boat, the captain in the stern and the rest two abreast.
+                    standAt = _camp.BoatSeat(seat);
+                    inBoat = true;
+                }
+                else if (arriving && _arrival.Landed && _arrivalOrder.IndexOf(id) is var place and >= 0)
                 {
                     var row = place % 4;
                     standAt = _camp.BoatHome + new Vector3(-1.6f + row * 1.1f + (place / 4) * 0.5f, 0, 1.8f + (place / 4) * 1.1f);
@@ -874,6 +881,7 @@ public partial class Main : Node3D
                 }
 
                 var pose = signing ? Pose.Talking
+                    : inBoat ? Pose.Sitting
                     : arriving && standAt is not null ? (character.SurvivalState == SurvivalState.Incapacitated ? Pose.Lying : Pose.Standing)
                     : _runner.Singing == id ? Pose.Waving
                     : _runner.Dicing.Contains(id) ? Pose.Talking
@@ -894,7 +902,7 @@ public partial class Main : Node3D
                 var isCaptain = id == _runner.Campaign.CaptainId;
                 figure.Refresh(character, placement, drawTick, id == _selected, Hud.Activity(_runner, character),
                     isCaptain, pose, (float)delta, animationRate,
-                    onPort ? _port.HeightAt : onShore ? _camp.HeightAt : _deck.HeightAt, carrying,
+                    inBoat ? (_, _) => standAt!.Value.Y : onPort ? _port.HeightAt : onShore ? _camp.HeightAt : _deck.HeightAt, carrying,
                     showLabel: !_departure.Playing && !_arrival.Playing && (!inPort || isCaptain || id == _hovered), shownName: inPort ? PortHud.KnownName(_runner, id) : null,
                     facing: spot is null ? null : FacingAt(location, spot),
                     inRain: (onPort && _runner.RainingInPort && definition?.Id != "task.shelter") || (onShore && _runner.Raining), standAt: standAt,
@@ -1711,6 +1719,7 @@ public partial class Main : Node3D
                 ChronicleEntryKind.FactionFormed => (Severity.Urgent, AutoPause.Crew, "A party forms"),
                 ChronicleEntryKind.PromiseBroken => (Severity.Urgent, AutoPause.Crew, "A promise broken"),
                 ChronicleEntryKind.SkillImproved => (Severity.Positive, AutoPause.Crew, $"{NameOf(entry)} has learned"),
+                ChronicleEntryKind.Confided when entry.Get(ChronicleParameters.To) == SimulationRunner.ThreadSea => (Severity.Information, AutoPause.Crew, $"{NameOf(entry)}, of an evening"),
                 ChronicleEntryKind.Sounding when entry.Get(ChronicleParameters.Level) != "none"
                     && !_runner.Campaign.Chronicle.Entries.Take(_chronicleSeen).Any(e => e.Kind == ChronicleEntryKind.Sounding && e.Get(ChronicleParameters.Level) != "none")
                     => (Severity.Attention, AutoPause.Landfall, "Bottom found"),
@@ -1854,6 +1863,7 @@ public partial class Main : Node3D
             "anchor" => (boat + new Vector3(0, 0, 4f * progress), 26f - 4f * progress),
             "boat" => (boat, 16f),
             "beach" => (_camp.BoatHome + new Vector3(0, 0, 1.5f), 10f),
+            "voice" => (_camp.BoatHome + new Vector3(0, 0, 2f), 12f),
             _ => (_camp.Centre, 20f),
         };
         _camera.Target = _camera.Target.Lerp(_camp.ToGlobal(target), Mathf.Clamp(delta * 1.4f, 0, 1));
@@ -1915,6 +1925,9 @@ public partial class Main : Node3D
             $"{entry.Get(ChronicleParameters.Level)} logs of embrawood go aboard. The camp is {_runner.CampStage()}, with {camp.Buildings.Count} buildings standing{(camp.Work(Expedition.Simulation.Shore.CampWorks.Palisade) >= 1 ? " inside a palisade" : "")}.\n" +
             $"Learned of the coast: {world.Learned.Count} things." + (world.Survivor == 3 ? " Gaspar Lezo, the garrison's last man, is with the camp." : "") + "\n" +
             $"The peoples: {string.Join("; ", peoples)}.\n\n" +
+            string.Concat(_runner.Campaign.Chronicle.Entries
+                .Where(e => e.Kind == ChronicleEntryKind.Confided && e.Get(ChronicleParameters.To) == SimulationRunner.ThreadRelief)
+                .Select(e => e.Get(ChronicleParameters.Reason) + "\n")) + "\n" +
             outcome switch
             {
                 "kept" => "The master reads the charter's terms against what he sees and signs them off. The factory stands again, and the Company will send more.",

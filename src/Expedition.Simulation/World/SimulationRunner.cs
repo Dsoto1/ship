@@ -1068,6 +1068,7 @@ public sealed partial class SimulationRunner(CampaignState campaign, GameContent
             StepCamp();
             CheckCommand();
             ConsiderEvents();
+            StepThreads();
         }
 
         return outcomes;

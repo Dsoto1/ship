@@ -116,6 +116,7 @@ public partial class Hud : CanvasLayer
     private Control _ending = null!;
     private Label _endingTitle = null!;
     private Label _endingText = null!;
+    private ScrollContainer _endingScroll = null!;
     private Button _endingActionButton = null!;
     private Button _endingNewVoyage = null!;
     private Action? _endingAction;
@@ -560,6 +561,7 @@ public partial class Hud : CanvasLayer
     {
         _endingTitle.Text = title;
         _endingText.Text = text;
+        _endingScroll.ScrollVertical = 0;
         _endingAction = action;
         _endingActionButton.Text = actionLabel ?? "";
         _endingActionButton.Visible = action is not null;
@@ -3051,9 +3053,12 @@ public partial class Hud : CanvasLayer
         _endingTitle = Ui.Text("", Ui.TextDisplay + 4, Ui.Brass);
         _endingTitle.HorizontalAlignment = HorizontalAlignment.Center;
         column.AddChild(_endingTitle);
+        // Long accounts (the relief ship, the landing) scroll inside the card rather than push the buttons off it.
+        var scroll = _endingScroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        column.AddChild(scroll);
         _endingText = Ui.Prose("", Ui.TextBody, Ui.Ink, 560);
-        _endingText.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        column.AddChild(_endingText);
+        _endingText.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        scroll.AddChild(_endingText);
         var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         buttons.AddThemeConstantOverride("separation", Ui.SpaceL);
         column.AddChild(buttons);
