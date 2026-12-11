@@ -104,6 +104,23 @@ Save with **Cmd + S** and load with **Cmd + L** at any point, or from the menu (
       and the stores line feeds the extra mouths.
 - [ ] **At sea:** a crowded ship has more fever and flux, and the chronicle gives "crowded below decks" as a reason.
 
+## New: the charter, start to finish (2026-12-11)
+
+```
+-- --menu=none --opening
+-- --testdeck --arrive --goashore
+```
+
+- [ ] **The letter:** a new voyage opens on the Company's charter, Micer Varzi's portrait at its head: who it is to, the
+      terms (sail by, the late fee, the hands, the berths, the purse) and what the relief ship will judge. "Take the
+      charter" (or Enter) starts the clock, and Varzi points you to Hernando the docker.
+- [ ] **The charter card:** the top-left card is now "The charter" in every phase, with four stages (Fit out · Cross ·
+      Land · Hold), the current one in gold. In port it has the old checks; at sea the leagues, the company alive and
+      the stores against the days left; ashore the relief ship's terms, ticked as they are met, and the days until she comes.
+- [ ] **The arrival:** going ashore plays a short scene with time stopped: the ship at anchor, the boat coming in
+      through the surf, the company on the sand around her, then the ground. Esc or "Skip" cuts it short. Then the
+      "Landfall at …" card.
+
 ## 0a. Menus and saving
 
 Launch with nothing after the `--` (or Godot's Run button).

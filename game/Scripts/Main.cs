@@ -103,6 +103,8 @@ public partial class Main : Node3D
     private HarbourView _harbour = null!;
     private AmbientScenes _ambient = null!;
     private DepartureSequence _departure = null!;
+    private ArrivalSequence _arrival = null!;
+    private int _speedBeforeArrival = 1;
     private FrameProfiler _profiler = null!;
     private string? _stageShown;
     private Vector3 _profileCentre;
@@ -159,6 +161,20 @@ public partial class Main : Node3D
     private int _speedIndex = 1;
     private ConversationView _conversation = null!;
     private SignedOnView _signedOn = null!;
+    private CharterView _charterView = null!;
+
+    // Opens the charter at the start of a voyage: the port stands still and the camera finds Micer Varzi.
+    private void OpenCharter()
+    {
+        SetSpeed(0);
+        if (_runner.CharacterFor("person.varzi") is { } varzi && _runner.Campaign.Placements.TryGetValue(varzi.Id, out var at))
+        {
+            _camera.Target = new Vector3(at.Cell.X, 0, at.Cell.Y);
+            _follow = false;
+        }
+
+        _charterView.Open(_runner);
+    }
     private int? _speedBeforeSigning;
 
     // Shows the signing on, pausing the port if the conversation has not already.
@@ -212,12 +228,12 @@ public partial class Main : Node3D
         _gameMenu = new GameMenu { Name = "GameMenu" };
         AddChild(_gameMenu);
         _gameMenu.Attach(_saves);
-        _gameMenu.CanSave = () => _runner is not null && !_departure.Playing;
+        _gameMenu.CanSave = () => _runner is not null && !_departure.Playing && !_arrival.Playing;
         _gameMenu.NewVoyage += () =>
         {
             _hud.HideEnding();
             StartCampaign(ExpeditionScenario.Create(_content, (ulong)System.Random.Shared.NextInt64()), "A new voyage. Click the ground to walk; click anyone to look at them, right-click them to talk.");
-            SetSpeed(1);
+            OpenCharter();
         };
         _gameMenu.LoadSlot += slot => { _gameMenu.Close(); if (Load(slot)) { _speedBeforeMenu = null; SetSpeed(1); } };
         _gameMenu.SaveSlot += Save;
@@ -283,6 +299,14 @@ public partial class Main : Node3D
         var talkLayer = new CanvasLayer { Name = "ConversationLayer", Layer = 6 };
         AddChild(talkLayer);
         talkLayer.AddChild(_conversation);
+        // The opening: the Company's factor hands the captain his charter, with the port standing still.
+        _charterView = new CharterView { Name = "Charter" };
+        talkLayer.AddChild(_charterView);
+        _charterView.Taken += () =>
+        {
+            SetSpeed(1);
+            _portHud.Say("Micer Varzi: \"Hernando the docker was on the last ship. Begin with him, if you want to know what you are sailing into.\"");
+        };
         // Someone signed on: a moment of its own, over everything, with the port standing still.
         _signedOn = new SignedOnView { Name = "SignedOn" };
         talkLayer.AddChild(_signedOn);
@@ -484,6 +508,18 @@ public partial class Main : Node3D
             }
         };
         _departure.Finished += SailNow;
+
+        // Going ashore plays the arrival first: the anchorage, the boat through the surf, the beach.
+        _arrival = new ArrivalSequence { Name = "Arrival" };
+        AddChild(_arrival);
+        _arrival.Finished += () =>
+        {
+            _camp.BoatComing = null;
+            _hud.Visible = true;
+            _selected = _runner.Campaign.CaptainId;
+            SetSpeed(_speedBeforeArrival);
+            ShowLanded();
+        };
         _portHud.SetSailRequested += BeginDeparture;
         void SailNow()
         {
@@ -661,7 +697,14 @@ public partial class Main : Node3D
             _camp.Show(ashoreCamp, ashoreCount, _runner.CampFireBurning, landing, _runner.CampWater() is not null, _world.Darkness, t);
             _camp.ShowSettlement(_runner);
             _camp.ShowVisitors(_runner.Campaign.World?.Meeting is { Kind: "delegation" } meeting ? meeting.Community : null);
-            FollowCaptain((float)delta);
+            if (_arrival.Playing)
+            {
+                ArrivalCamera((float)delta);
+            }
+            else
+            {
+                FollowCaptain((float)delta);
+            }
         }
         else
         {
@@ -821,7 +864,17 @@ public partial class Main : Node3D
                     signing = beat.Kind == "sponsor";
                 }
 
+                // The arrival (ashore): no one on the sand until the boat is in; then the company stands about her.
+                var arriving = _arrival.Playing && _runner.Campaign.Camp is not null;
+                if (arriving && _arrival.Landed && _arrivalOrder.IndexOf(id) is var place and >= 0)
+                {
+                    var row = place % 4;
+                    standAt = _camp.BoatHome + new Vector3(-1.6f + row * 1.1f + (place / 4) * 0.5f, 0, 1.8f + (place / 4) * 1.1f);
+                    standAt = standAt.Value with { Y = _camp.HeightAt(standAt.Value.X, standAt.Value.Z) };
+                }
+
                 var pose = signing ? Pose.Talking
+                    : arriving && standAt is not null ? (character.SurvivalState == SurvivalState.Incapacitated ? Pose.Lying : Pose.Standing)
                     : _runner.Singing == id ? Pose.Waving
                     : _runner.Dicing.Contains(id) ? Pose.Talking
                     : standAt is not null ? Pose.Waving
@@ -835,14 +888,14 @@ public partial class Main : Node3D
                 // Indoors out of sight, or in a room the captain is not in (the roof is on).
                 var inside = character.Membership == Membership.Local && (_runner.IsIndoors(id) || (_runner.RoomOf(id) is { } room && room != captainRoom));
                 // In the departure the captain leaves the quay when he goes up the gangway (R2e).
-                figure.Visible = standAt is not null || character.SurvivalState != SurvivalState.Missing && !inside && !(id == _runner.Campaign.CaptainId && _departure.Boarded && _departure.Playing);
+                figure.Visible = arriving ? standAt is not null : standAt is not null || character.SurvivalState != SurvivalState.Missing && !inside && !(id == _runner.Campaign.CaptainId && _departure.Boarded && _departure.Playing);
                 var onPort = placement.LocationId == _runner.Content.Port?.Location;
                 var onShore = placement.LocationId == SimulationRunner.CampLocation;
                 var isCaptain = id == _runner.Campaign.CaptainId;
                 figure.Refresh(character, placement, drawTick, id == _selected, Hud.Activity(_runner, character),
                     isCaptain, pose, (float)delta, animationRate,
                     onPort ? _port.HeightAt : onShore ? _camp.HeightAt : _deck.HeightAt, carrying,
-                    showLabel: !_departure.Playing && (!inPort || isCaptain || id == _hovered), shownName: inPort ? PortHud.KnownName(_runner, id) : null,
+                    showLabel: !_departure.Playing && !_arrival.Playing && (!inPort || isCaptain || id == _hovered), shownName: inPort ? PortHud.KnownName(_runner, id) : null,
                     facing: spot is null ? null : FacingAt(location, spot),
                     inRain: (onPort && _runner.RainingInPort && definition?.Id != "task.shelter") || (onShore && _runner.Raining), standAt: standAt,
                     place: onPort || onShore ? null : _deck.Place,
@@ -862,7 +915,7 @@ public partial class Main : Node3D
             _hud.Visible = false;
             _portHud.Visible = false;
         }
-        else if (!_hud.Visible && !_departure.Playing)
+        else if (!_hud.Visible && !_departure.Playing && !_arrival.Playing)
         {
             _hud.Visible = true;
         }
@@ -1145,7 +1198,7 @@ public partial class Main : Node3D
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (_runner is null || _departure.Playing)
+        if (_runner is null || _departure.Playing || _arrival.Playing)
         {
             return;
         }
@@ -1768,8 +1821,50 @@ public partial class Main : Node3D
         SyncFigures();
         ShowWorld();
         _hud.SetSpeedNames(PortSpeedNames, PortSpeedTips);
+        PlayArrival();
+    }
+
+    // The arrival: time stands still and the interface steps aside while the boat goes in.
+    private void PlayArrival()
+    {
+        _hud.ClosePanel();
+        _hud.Visible = false;
+        _speedBeforeArrival = Math.Max(1, _speedIndex);
+        SetSpeed(0);
+        _arrivalOrder.Clear();
+        _arrivalOrder.AddRange(_runner.Campaign.Crew.OrderBy(c => c.Id != _runner.Campaign.CaptainId).Select(c => c.Id));
+        _selected = null;
+        _camp.BoatComing = 0;
+        _camera.Target = _camp.ToGlobal(_camp.BoatHome + new Vector3(-3f, 0, -21f));
+        _camera.Size = 26f;
+        _arrival.Play(_runner);
+    }
+
+    private readonly List<CharacterId> _arrivalOrder = [];
+
+    // The arrival's camera: wide on the anchorage, after the boat through the surf, close on the beach, then up over the ground.
+    private void ArrivalCamera(float delta)
+    {
+        _follow = false;
+        var progress = _arrival.Progress;
+        _camp.BoatComing = _arrival.Kind switch { "anchor" => 0f, "boat" => progress * 0.97f, _ => 1f };
+        var boat = _camp.BoatHome + new Vector3(-3f, 0, -21f).Lerp(Vector3.Zero, _camp.BoatComing.Value * _camp.BoatComing.Value * (3 - 2 * _camp.BoatComing.Value));
+        var (target, size) = _arrival.Kind switch
+        {
+            "anchor" => (boat + new Vector3(0, 0, 4f * progress), 26f - 4f * progress),
+            "boat" => (boat, 16f),
+            "beach" => (_camp.BoatHome + new Vector3(0, 0, 1.5f), 10f),
+            _ => (_camp.Centre, 20f),
+        };
+        _camera.Target = _camera.Target.Lerp(_camp.ToGlobal(target), Mathf.Clamp(delta * 1.4f, 0, 1));
+        _camera.Size = Mathf.Lerp(_camera.Size, size, Mathf.Clamp(delta * 1.1f, 0, 1));
+    }
+
+    // After the arrival: what the site offers, and the first three days' work.
+    private void ShowLanded()
+    {
         var site = _runner.CampSite;
-        _hud.ShowEnding($"Ashore at {site?.Name ?? "the shore"}", CampLines(_runner.CampAssessment()) +
+        _hud.ShowEnding($"Landfall at {site?.Name ?? "the shore"}", CampLines(_runner.CampAssessment()) +
             "\n\nThe first three days are for water, shelter, fire and the stores. Rank what matters most in the Camp screen (H).",
             "Carry on", () => _hud.OpenPanel(PanelId.Ship));
     }
@@ -2247,6 +2342,7 @@ public partial class Main : Node3D
     // cells from where he stands, or pause or resume) and --walklog=PATH (where he is drawn, every frame): for
     // checking how people walk.
     private string? _walkTest, _walkLog, _walker;
+    private bool _developerOpening;
     private System.IO.StreamWriter? _walkWriter;
 
     private void WalkTest()
@@ -2327,6 +2423,12 @@ public partial class Main : Node3D
     // the one selected); --yaw=degrees turns it.
     private void DeveloperPort()
     {
+        // --opening: the charter as a new voyage shows it.
+        if (_developerOpening)
+        {
+            Callable.From(OpenCharter).CallDeferred();
+        }
+
         // --panel=cargo (people, expedition, ...): that screen open, in port too.
         if (_developerPanel is { } panel)
         {
@@ -2601,6 +2703,7 @@ public partial class Main : Node3D
                 case "walktest": _walkTest = value; break;
                 case "walkclip": PersonModel.ForcedWalk = value; break;
                 case "walker": _walker = value; break;
+                case "opening": _developerOpening = true; break;
                 case "walklog": _walkLog = value; break;
                 case "captain" when value.Split(',') is [var cx, var cy] && int.TryParse(cx, out var x) && int.TryParse(cy, out var y): _developerCaptainAt = new GridPosition(x, y); break;
                 case "journal": _developerJournal = true; break;

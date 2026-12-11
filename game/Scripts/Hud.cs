@@ -848,16 +848,31 @@ public partial class Hud : CanvasLayer
         var head = new HBoxContainer();
         head.AddThemeConstantOverride("separation", Ui.SpaceM);
         column.AddChild(head);
-        var heading = Ui.Heading("Prepare the expedition");
+        // The charter, in every phase: its four stages, the one under way lit, then what this stage asks.
+        var heading = Ui.Heading("The charter");
         heading.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        heading.TooltipText = "The Company's charter: Punta Ceniza, the factory raised again and held until the relief ship comes. The letter is in Expedition (X).";
+        heading.MouseFilter = Control.MouseFilterEnum.Stop;
         head.AddChild(heading);
         // Folded, the card is its heading alone; open, the checks, and the readiness when asked for.
         var fold = Ui.Button(Ui.ButtonKind.Tertiary, "−", "Fold this card away (click again to open it)", null);
         head.AddChild(fold);
+        _stages = new HBoxContainer();
+        _stages.AddThemeConstantOverride("separation", Ui.SpaceS);
+        column.AddChild(_stages);
+        foreach (var (name, tip) in Stages)
+        {
+            var step = Ui.Text(name, Ui.TextMeta + 1, Ui.Disabled);
+            step.TooltipText = tip;
+            step.MouseFilter = Control.MouseFilterEnum.Stop;
+            _stages.AddChild(step);
+        }
+
         _checks = new VBoxContainer();
         _checks.AddThemeConstantOverride("separation", 2);
         column.AddChild(_checks);
         var more = Ui.Button(Ui.ButtonKind.Tertiary, "Readiness ▸", "How ready the ship and company are, for the passage and the landfall", null);
+        _readinessButton = more;
         more.Alignment = HorizontalAlignment.Left;
         column.AddChild(more);
 
@@ -875,7 +890,8 @@ public partial class Hud : CanvasLayer
         {
             var open = !_checks.Visible;
             _checks.Visible = open;
-            more.Visible = open;
+            _stages.Visible = open;
+            more.Visible = open && _stage == 0;
             columns.Visible = columns.Visible && open;
             fold.Text = open ? "−" : "+";
             _checklist.ResetSize();
@@ -894,6 +910,18 @@ public partial class Hud : CanvasLayer
     }
 
     private readonly Dictionary<string, Gauge> _readiness = [];
+    private HBoxContainer _stages = null!;
+    private Button _readinessButton = null!;
+    private int _stage = -1;
+
+    // The charter's four stages, from the quay to the relief ship.
+    private static readonly (string Name, string Tip)[] Stages =
+    [
+        ("① Fit out", "At La Bocana: hands, a pilot, stores, and away with the convoy."),
+        ("② Cross", "The passage to the Ember Coast: three to four weeks at sea."),
+        ("③ Land", "Find Punta Ceniza and get the company ashore."),
+        ("④ Hold", "Raise the factory and hold it until the relief ship comes."),
+    ];
 
     // A readiness in a word, from 0 (nothing) to 1 and over (as much as could be wanted).
     private static (string Word, Severity Severity) Rated(double share) => share switch
@@ -938,13 +966,38 @@ public partial class Hud : CanvasLayer
 
     private void RefreshChecklist(SimulationRunner runner)
     {
-        if (runner.Campaign.Port is not { } port || runner.Content.Port is not { } rules || _open is not null)
+        var campaign = runner.Campaign;
+        if (_open is not null || campaign.Phase is Expedition.Simulation.Campaign.CampaignPhase.CharterFulfilled or Expedition.Simulation.Campaign.CampaignPhase.CampaignFailed)
         {
             _checklist.Visible = false;
             return;
         }
 
         _checklist.Visible = true;
+        var stage = campaign.Port is not null ? 0
+            : campaign.Camp is not null ? 3
+            : campaign.Voyage is { Outcome: Expedition.Simulation.Voyage.VoyageOutcome.UnderWay } ? 1
+            : 2;
+        if (stage != _stage)
+        {
+            _stage = stage;
+            for (var i = 0; i < Stages.Length; i++)
+            {
+                var step = (Label)_stages.GetChild(i);
+                step.Text = i < stage ? $"✓ {Stages[i].Name[2..]}" : Stages[i].Name;
+                step.AddThemeColorOverride("font_color", i == stage ? Ui.Gold : i < stage ? Ui.InkSoft : Ui.Disabled);
+            }
+
+            _readinessButton.Visible = stage == 0 && _checks.Visible;
+            _checklist.ResetSize();
+        }
+
+        if (campaign.Port is not { } port || runner.Content.Port is not { } rules)
+        {
+            ShowChecks(LaterChecks(runner, stage));
+            return;
+        }
+
         var crew = runner.Campaign.Crew.Where(c => c.Id != runner.Campaign.CaptainId).ToList();
         int Knowing(string skill) => crew.Count(c => c.Skills.Get(skill) >= 3);
         var sailing = Math.Max(runner.Campaign.Crew.Count(), rules.MinimumCrew + 1);
@@ -965,6 +1018,57 @@ public partial class Hud : CanvasLayer
         }
 
         items.Add((false, hours > 0 ? $"Sail with the convoy (in {Math.Floor(hours / 24):0} d {Math.Floor(hours % 24):0} h)" : "The convoy has sailed", "Set sail from Expedition (X) when ready."));
+        ShowChecks(items);
+    }
+
+    // What the charter asks once the Garza has sailed: the passage, the landing, then the terms the relief ship judges.
+    private static List<(bool Done, string Text, string Tip)> LaterChecks(SimulationRunner runner, int stage)
+    {
+        var campaign = runner.Campaign;
+        var company = campaign.Crew.ToList();
+        var alive = company.Count(c => c.SurvivalState is SurvivalState.Alive or SurvivalState.Incapacitated);
+        var items = new List<(bool Done, string Text, string Tip)>();
+        if (stage == 1 && campaign.Voyage is { } voyage)
+        {
+            var left = Math.Max(0, voyage.TotalLeagues - voyage.LeaguesSailed);
+            var perDay = voyage.SpeedLeaguesPerHour * 24;
+            var (food, water) = runner.SupplyForecast();
+            var stores = Math.Min(food, water);
+            items.Add((false, $"Cross to the Ember Coast ({voyage.LeaguesSailed:0} of {voyage.TotalLeagues:0} leagues)", "Keep her sailing: the wind, the sails, the hull and the pumps. The Ship screen (S) has her state."));
+            items.Add((alive == company.Count, $"Keep the company alive ({alive}/{company.Count})", "Rest, rations, the sick tended: the charter wants half of those who land alive."));
+            items.Add((perDay <= 0 || stores >= left / perDay, $"Stores for the rest of the passage ({Math.Floor(stores):0} days left)",
+                perDay > 0 ? $"At today's pace about {left / perDay:0} days to go. Short rations stretch them (Crew orders)." : "Becalmed: the stores go on being eaten."));
+            items.Add((false, "Find Punta Ceniza on the coast", "Take the sun at noon on the Chart (M) and run down its latitude: a rocky headland with a burned post."));
+        }
+        else if (stage == 2)
+        {
+            var wrecked = campaign.Wreck is not null;
+            items.Add((!wrecked, wrecked ? "The Garza is lost: save who can be saved" : "At anchor off the Ember Coast", wrecked ? "What the boat carries is all there is." : "The ship rides at anchor; her stores are still aboard."));
+            items.Add((false, "Go ashore and make camp (Expedition, X)", "Water, shelter, fire and the stores, in the first three days."));
+        }
+        else if (stage == 3)
+        {
+            foreach (var (term, met) in runner.CharterTerms())
+            {
+                items.Add((met, Capital(term), "One of the charter's terms: the relief ship's master reads them against what he finds."));
+            }
+
+            if (runner.DaysToRelief is { } days)
+            {
+                items.Add((false, $"The relief ship comes in {Math.Ceiling(days):0} days", "She judges the charter when she comes, and brings settlers if it is kept."));
+            }
+            else if (campaign.World?.Charter is { } verdict)
+            {
+                items.Add((verdict == "kept", $"The charter {verdict}", "The relief ship's judgement."));
+            }
+        }
+
+        return items;
+    }
+
+
+    private void ShowChecks(List<(bool Done, string Text, string Tip)> items)
+    {
         var signature = string.Join("|", items.Select(i => $"{i.Done}{i.Text}"));
         if (signature == _checkSignature)
         {

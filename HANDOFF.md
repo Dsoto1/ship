@@ -98,6 +98,12 @@ Everything in `docs/MILESTONES.md` up to and including these, newest last:
 - **House fronts:** laid out in bays, with windows, doors and other detail.
 - **Building kit trial:** Quaternius Medieval Village MegaKit (CC0), behind `--kit`.
   See `docs/BUILDINGS_KIT.md`.
+- **One story (2026-12-11), from the owner's "the game feels disjointed":**
+  - the charter letter opens a voyage (`CharterView.cs`, `--opening`);
+  - "The charter" card in every phase (`Hud.RefreshChecklist`/`LaterChecks`);
+  - the arrival scene when going ashore (`ArrivalSequence.cs`, `CampView.BoatComing`).
+  Still proposed: carry the characters' threads across phases, a more active voyage, and showing what the
+  preparation bought.
 
 ## What to do next: the owner's playtest results
 

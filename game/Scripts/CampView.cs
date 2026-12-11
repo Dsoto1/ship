@@ -33,6 +33,13 @@ public partial class CampView : Node3D
     private OmniLight3D _fireLight = null!;
     private Node3D _flames = null!;
     private Node3D _boat = null!;
+    private Vector3 _boatHome;
+
+    /// <summary>Where the boat is drawn up, in the camp's frame: the landing's stage.</summary>
+    public Vector3 BoatHome => _boatHome;
+
+    /// <summary>The landing being played (0 alongside the ship, 1 run up the sand), or null for the boat as the camp has it.</summary>
+    public float? BoatComing { get; set; }
     private string _shown = "";
     private readonly List<EdgeTree> _edgeTrees = [];
 
@@ -846,6 +853,8 @@ public partial class CampView : Node3D
             boat.RotationDegrees = new Vector3(0, 8, 0);
         }
 
+        _boatHome = boat.Position;
+
         return boat;
     }
 
@@ -869,6 +878,20 @@ public partial class CampView : Node3D
             _flames.Scale = new Vector3(1, 0.85f + 0.2f * Mathf.Sin(t * 11f), 1);
         }
 
+        if (BoatComing is { } coming)
+        {
+            // In from alongside the ship at anchor, pitching in the surf, the last yards dragged up the sand.
+            var ease = coming * coming * (3 - 2 * coming);
+            var afloat = new Vector3(_boatHome.X - 3f, -0.12f, -21f);
+            var surf = Mathf.Clamp((0.92f - coming) * 6f, 0, 1);
+            _boat.Visible = true;
+            _boat.Position = afloat.Lerp(_boatHome, ease) + new Vector3(0, Mathf.Sin(t * 2.1f) * 0.08f * surf, 0);
+            _boat.RotationDegrees = new Vector3(Mathf.Sin(t * 1.7f) * 4f * surf, Mathf.Lerp(-6f, 8f, ease), Mathf.Sin(t * 1.3f) * 3f * surf);
+            return;
+        }
+
+        _boat.Position = _boatHome;
+        _boat.RotationDegrees = new Vector3(0, 8, 0);
         _boat.Visible = camp.Boat && !landing;
     }
 
