@@ -219,7 +219,7 @@ public partial class Main : Node3D
 
         _hud = new Hud();
         AddChild(_hud);
-        _hud.SpeedChosen += SetSpeed;
+        _hud.SpeedChosen += index => { _slowedFrom = null; SetSpeed(index); };
         _hud.SaveRequested += Save;
         _hud.LoadRequested += Load;
         _hud.MenuRequested += OpenMenu;
@@ -594,6 +594,7 @@ public partial class Main : Node3D
         }
 
         _elapsed += delta;
+        EndMoment();
         WalkTest();
         var speed = TicksPerSecond[_speedIndex];
         if (speed > 0)
@@ -1734,6 +1735,10 @@ public partial class Main : Node3D
 
             CharacterId? who = entry.Characters.Count > 0 ? entry.Characters[0] : null;
             _hud.PushAlert(found.Severity, found.Title, _formatter.Format(entry), who, new SimulationClock(entry.Tick).ToString());
+            if (!_hud.Pauses(found.Category) && entry.Kind is ChronicleEntryKind.Confided or ChronicleEntryKind.StoresReported or ChronicleEntryKind.SkillImproved)
+            {
+                SlowForMoment();
+            }
             if (_hud.Pauses(found.Category))
             {
                 pausing.Add($"{Ui.IconOf(found.Severity)} {found.Title}");
@@ -2003,6 +2008,45 @@ public partial class Main : Node3D
         var startsNow = !_runner.Campaign.ActiveTasks.ContainsKey(id) && _runner.Campaign.QueueOf(id).Count == 0;
         var message = priority == TaskPriority.Urgent ? $"{name}: {task}, urgently." : startsNow ? $"{name}: {task}." : $"{name} will {task.ToLowerInvariant()} next.";
         _hud.ShowResult(_runner.QueueTask(id, taskId, priority), message);
+    }
+
+    // A moment worth watching (5a, docs/VOYAGE_PROPOSAL.md): the speed drops to 1× for a few seconds, then goes back.
+    private const double MomentSeconds = 9;
+    private int? _slowedFrom;
+    private double _slowUntil;
+
+    private void SlowForMoment()
+    {
+        if (!GameSettings.SlowForMoments || _speedIndex <= 1)
+        {
+            if (_slowedFrom is not null)
+            {
+                _slowUntil = _elapsed + MomentSeconds;
+            }
+
+            return;
+        }
+
+        _slowedFrom ??= _speedIndex;
+        _slowUntil = _elapsed + MomentSeconds;
+        SetSpeed(1);
+        // A pause during the moment carries on at the chosen speed, not at 1×.
+        _lastRunningSpeed = _slowedFrom.Value;
+    }
+
+    // Back to the chosen speed once the moment is over, unless something has paused the game meanwhile.
+    private void EndMoment()
+    {
+        if (_slowedFrom is not { } from || _elapsed < _slowUntil)
+        {
+            return;
+        }
+
+        _slowedFrom = null;
+        if (_speedIndex == 1)
+        {
+            SetSpeed(from);
+        }
     }
 
     private void SetSpeed(int index)

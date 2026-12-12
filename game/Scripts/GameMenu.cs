@@ -344,6 +344,11 @@ public partial class GameMenu : CanvasLayer
         edge.Toggled += on => { GameSettings.EdgePan = on; Changed(); };
         grid.AddChild(edge);
 
+        grid.AddChild(Ui.Text("Moments", Ui.TextBody, Ui.Ink));
+        var slow = new CheckBox { Text = "Slow to 1× for what happens on deck, then go on", ButtonPressed = GameSettings.SlowForMoments, FocusMode = Control.FocusModeEnum.None };
+        slow.Toggled += on => { GameSettings.SlowForMoments = on; Changed(); };
+        grid.AddChild(slow);
+
         _body.AddChild(new HSeparator());
         _body.AddChild(Ui.Heading("Pause the game for"));
         var pauses = new GridContainer { Columns = 2 };
@@ -436,6 +441,9 @@ public static class GameSettings
     /// <summary>Move the camera when the mouse is at the edge of the screen.</summary>
     public static bool EdgePan { get; set; }
 
+    /// <summary>Drop to 1× for a moment worth watching on deck (a hand's line, the stores counted, the morning question), then go back.</summary>
+    public static bool SlowForMoments { get; set; } = true;
+
     /// <summary>What pauses the game when it happens.</summary>
     public static HashSet<AutoPause> AutoPause { get; } =
         [Game.AutoPause.InjuryAndDeath, Game.AutoPause.Weather, Game.AutoPause.ShipDamage, Game.AutoPause.Shortage, Game.AutoPause.Events, Game.AutoPause.Landfall, Game.AutoPause.Called];
@@ -465,6 +473,7 @@ public static class GameSettings
         Fullscreen = file.GetValue("window", "fullscreen", Fullscreen).AsBool();
         UiScale = (float)file.GetValue("interface", "scale", UiScale).AsDouble();
         EdgePan = file.GetValue("interface", "edge_pan", EdgePan).AsBool();
+        SlowForMoments = file.GetValue("interface", "slow_for_moments", SlowForMoments).AsBool();
         if (file.HasSectionKey("interface", "pause"))
         {
             AutoPause.Clear();
@@ -486,6 +495,7 @@ public static class GameSettings
         file.SetValue("window", "fullscreen", Fullscreen);
         file.SetValue("interface", "scale", UiScale);
         file.SetValue("interface", "edge_pan", EdgePan);
+        file.SetValue("interface", "slow_for_moments", SlowForMoments);
         file.SetValue("interface", "pause", AutoPause.Select(a => a.ToString()).Order().ToArray());
         file.Save(Path);
     }
