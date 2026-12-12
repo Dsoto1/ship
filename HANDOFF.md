@@ -117,7 +117,10 @@ Everything in `docs/MILESTONES.md` up to and including these, newest last:
   - 3a: the omen builds as a blow nears (`Main`, `omen`), hands aloft in the shrouds for the topmasts and the
     rigging (`ShipView.InMainShrouds`), and some gales pass astern (`SimulationRunner.PassesAstern`, decided from
     the seed and the hour so the weather's dice are untouched; `storms.passAsternChance`);
-  - next: 4a a passage with a shape.
+  - 4a: the passage in three acts (`SimulationRunner.Passage.cs`, chronicle `PassageBeat`; `PassageCaption.cs` for the
+    act titles and the island scene; `event.morning_island_stay`, `trigger.atAnchor`).
+  All five are built; the owner's playtest is next. Later, still the owner's: passengers with their own stores,
+  the hold limit.
 
 ## What to do next: the owner's playtest results
 

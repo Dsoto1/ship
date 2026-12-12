@@ -521,11 +521,11 @@ public sealed class GameContent
         }
 
         if (definition.Trigger.Morning
-                ? definition.Trigger.Subject is { Pick: not ("weariest" or "sickest") }
+                ? definition.Trigger.Subject is { Pick: not ("weariest" or "sickest" or "unhappiest") }
                 : definition.Trigger.Subject is { Pick: not ("crew" or "anyone" or "stressed" or "feud") })
         {
             errors.Add(definition.Trigger.Morning
-                ? $"{where}: a morning question's subject pick must be weariest or sickest (the officer asks)."
+                ? $"{where}: a morning question's subject pick must be weariest, sickest or unhappiest (the officer asks)."
                 : $"{where}: subject pick must be crew, anyone, stressed or feud.");
         }
 

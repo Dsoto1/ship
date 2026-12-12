@@ -4,7 +4,7 @@
 diagnosis named a passive voyage as one of six causes. The other five are built: the charter opening, the charter
 card, the arrival, the hands' threads, and what the preparation bought.
 
-**Status:** waiting for the owner's choices (answer like "1a 2a 3b 4a 5a").
+**Status:** the owner chose "all recs" (1a 2a 3a 4a 5a); all five built 2026-12-12, in the order 5, 1, 2, 3, 4. See PLAYTEST.md, "A more active voyage".
 
 ## Where things stand
 

@@ -1070,6 +1070,7 @@ public sealed partial class SimulationRunner(CampaignState campaign, GameContent
             ConsiderEvents();
             StepThreads();
             StepStoresReport();
+            StepPassage();
         }
 
         return outcomes;

@@ -54,6 +54,9 @@ public sealed record EventTrigger
     /// <summary>Only with this weather foreseen as the next.</summary>
     public IReadOnlyList<string>? WeatherComing { get; init; }
 
+    /// <summary>Only while at anchor off an island (true), or only while not (false).</summary>
+    public bool? AtAnchor { get; init; }
+
     /// <summary>Only with at least this many aboard sick.</summary>
     public int? SickAtLeast { get; init; }
 
@@ -107,7 +110,7 @@ public sealed record SubjectRule
     /// <c>crew</c> (anyone able except the captain), <c>anyone</c> (including the captain), <c>stressed</c>
     /// (stress at least <see cref="MinStress"/>), or <c>feud</c> (two people who think badly of each other:
     /// subject and other). For morning questions, the other person: <c>weariest</c> (fatigue at least
-    /// <see cref="MinFatigue"/>) or <c>sickest</c>.
+    /// <see cref="MinFatigue"/>), <c>sickest</c> or <c>unhappiest</c> (stress at least <see cref="MinStress"/>).
     /// </summary>
     public string Pick { get; init; } = "crew";
 

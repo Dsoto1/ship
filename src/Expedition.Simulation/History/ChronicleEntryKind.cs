@@ -353,4 +353,10 @@ public enum ChronicleEntryKind
 
     /// <summary>A blow foreseen passed astern after all (parameters: from = the weather foreseen, to = the weather it left).</summary>
     PassedAstern,
+
+    /// <summary>
+    /// A beat of the passage (parameters: reason = headland, alone, weed, birds, water, smell or
+    /// passed:island; level = the act it opens, 0 if none; to = a detail: convoy/after, or the island).
+    /// </summary>
+    PassageBeat,
 }

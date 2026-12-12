@@ -62,6 +62,7 @@ public sealed partial class ChronicleFormatter(CampaignState campaign, GameConte
             ChronicleEntryKind.Confided => entry.Get(ChronicleParameters.Reason) ?? "",
             ChronicleEntryKind.Provisioned => "The hold as she sailed, stowed and counted.",
             ChronicleEntryKind.StoresReported => entry.Get(ChronicleParameters.Reason) ?? "",
+            ChronicleEntryKind.PassageBeat => PassageBeat(entry, who),
             ChronicleEntryKind.PassedAstern => $"The {Bare(WeatherName(entry.Get(ChronicleParameters.From)))} passed astern: a dark line on the water, a lash of rain, and then {WeatherName(entry.Get(ChronicleParameters.To))}.",
             ChronicleEntryKind.CrewPaidOff => $"{who} was paid off, took a sea chest down the gangway, and will not sail with you now.",
             ChronicleEntryKind.ConvoyWarning => $"The Chamber's notice: the convoy sails at dawn, in {entry.Get(ChronicleParameters.Level)} hours.",
@@ -324,6 +325,28 @@ public sealed partial class ChronicleFormatter(CampaignState campaign, GameConte
     private Voyage.Island? Island(string? id) => content.Voyage?.Route?.Islands.FirstOrDefault(i => i.Id == id);
 
     private string IslandName(ChronicleEntry entry) => Island(entry)?.Name ?? "the island";
+
+    // The beats of the passage (VOYAGE_PROPOSAL §4): what is seen, and by whom.
+    private string PassageBeat(ChronicleEntry entry, string who)
+    {
+        var detail = entry.Get(ChronicleParameters.To);
+        var ship = Ship();
+        var capital = ship.Length > 0 ? char.ToUpperInvariant(ship[0]) + ship[1..] : ship;
+        var key = entry.Get(ChronicleParameters.Reason) ?? "";
+        return key switch
+        {
+            "headland" => $"{who} stands at the taffrail and watches the headland of La Bocana drop astern. By the last light it is a smudge, and then it is gone.",
+            "alone" when detail == "convoy" => $"The convoy parts company. One by one the other sails bear away for their own ports, and by noon {ship} is alone on the sea.",
+            "alone" => $"Three days out, and no convoy to part from: she sailed after it. From rim to rim there is nothing on the sea but {ship}.",
+            "weed" => $"{who} calls the captain to the rail: weed in the water, long yellow strands of it, torn from rocks somewhere ahead.",
+            "birds" => $"Birds over the masthead at dusk. Land birds, {who} says, that do not sleep on the water, and they fly the way {ship} is going.",
+            "water" => $"The sea has changed colour, from deep blue to a dull green. {who} draws a bucket and looks at it a long while.",
+            "smell" => $"In the middle watch {who} wakes the captain: the wind has brought the smell of land, wet earth and woodsmoke. Nothing is in sight.",
+            _ when key.StartsWith("passed:", StringComparison.Ordinal) =>
+                $"At supper the talk is of {detail}, astern now. Some say it was well to press on; some think of the water {ship} did not take.",
+            _ => $"{capital} sails on.",
+        };
+    }
 
     // "a gale" → "gale", for "the gale".
     private static string Bare(string name) => name.StartsWith("a ", StringComparison.Ordinal) ? name[2..] : name;

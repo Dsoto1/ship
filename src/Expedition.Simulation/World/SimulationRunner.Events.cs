@@ -81,6 +81,7 @@ public sealed partial class SimulationRunner
                && (trigger.SailPlans is not { } plans || plans.Contains(ship.SailPlan))
                && (trigger.CleanlinessBelow is not { } foul || Campaign.Life.Cleanliness < foul)
                && (trigger.CleanlinessAbove is not { } clean || Campaign.Life.Cleanliness > clean)
+               && (trigger.AtAnchor is not { } anchor || anchor == (AnchoredAt is not null))
                && (trigger.SickAtLeast is not { } sick || SickAboard().Count >= sick)
                && (history is null || (!trigger.Once
                    && Campaign.Clock.Tick - history.LastTick >= trigger.CooldownDays * SimulationClock.TicksPerDay));
@@ -113,6 +114,8 @@ public sealed partial class SimulationRunner
                 {
                     "weariest" => pool.Where(c => c.SurvivalState == SurvivalState.Alive && c.Needs.Fatigue >= rule.MinFatigue)
                         .OrderByDescending(c => c.Needs.Fatigue).ThenBy(c => c.Id).FirstOrDefault(),
+                    "unhappiest" => pool.Where(c => c.SurvivalState == SurvivalState.Alive && c.Needs.Stress >= rule.MinStress)
+                        .OrderByDescending(c => c.Needs.Stress).ThenBy(c => c.Id).FirstOrDefault(),
                     "sickest" => SickAboard().Where(c => c.Id != officer && c.Id != Campaign.CaptainId)
                         .OrderBy(c => c.Health.Value).ThenBy(c => c.Id).FirstOrDefault(),
                     _ => null,

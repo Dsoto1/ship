@@ -87,5 +87,21 @@
         "success": { "text": "Everything she will carry goes up. She heels and runs.", "effects": [ { "sailPlan": "PressOn" } ] }
       }
     ]
+  },
+  {
+    "id": "event.morning_island_stay",
+    "title": "Leave to stay",
+    "text": "{subject} comes aft with {other}, who has been ashore with the watering party and come back changed. \"{other} asks leave to stay on the island, sir. The people here are kind, and there is water and fruit, and no more sea.\"",
+    "trigger": { "morning": true, "priority": 4, "atAnchor": true, "once": true, "subject": { "pick": "unhappiest", "minStress": 45 } },
+    "choices": [
+      { "id": "as_is", "text": "No: every hand is needed", "success": { "text": "{other} goes forward without a word, and is quiet for the rest of the day." } },
+      {
+        "id": "stay", "text": "Let {other} stay",
+        "success": {
+          "text": "{other} goes ashore in the last boat with a bundle and a share of biscuit, and stands on the beach until {ship} is under way.",
+          "effects": [ { "who": "other", "becomes": "Missing" }, { "who": "crew", "needs": { "stress": 4 } } ]
+        }
+      }
+    ]
   }
 ]

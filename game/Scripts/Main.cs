@@ -63,6 +63,7 @@ public partial class Main : Node3D
     private SeaAndSky _world = null!;
     private CoastView _coastView = null!;
     private IslandView _islandView = null!;
+    private PassageCaption _passage = null!;
     private readonly List<SeaBird> _birds = [];
     private float _seaState = 1f;
     private long _lastWetTick = long.MinValue / 2;
@@ -1845,6 +1846,17 @@ public partial class Main : Node3D
                 ChronicleEntryKind.SkillImproved => (Severity.Positive, AutoPause.Crew, $"{NameOf(entry)} has learned"),
                 ChronicleEntryKind.StoresReported => (entry.Get(ChronicleParameters.Reason) is { } counted && (counted.Contains("down with") || counted.Contains("over the side") || counted.Contains("poured away"))
                     ? Severity.Attention : Severity.Positive, AutoPause.Crew, "The stores counted"),
+                ChronicleEntryKind.PassageBeat => (entry.Get(ChronicleParameters.Reason) is "alone" ? Severity.Information : Severity.Attention, AutoPause.Landfall,
+                    entry.Get(ChronicleParameters.Reason) switch
+                    {
+                        "headland" => "La Bocana astern",
+                        "alone" => entry.Get(ChronicleParameters.To) == "convoy" ? "The convoy parts company" : "Alone on the sea",
+                        "weed" => "Weed in the water",
+                        "birds" => "Land birds",
+                        "water" => "The water has changed",
+                        "smell" => "The smell of land",
+                        _ => "Talk at supper",
+                    }),
                 ChronicleEntryKind.Confided when entry.Get(ChronicleParameters.To) == SimulationRunner.ThreadSea => (Severity.Information, AutoPause.Crew, $"{NameOf(entry)}, of an evening"),
                 ChronicleEntryKind.Sounding when entry.Get(ChronicleParameters.Level) != "none"
                     && !_runner.Campaign.Chronicle.Entries.Take(_chronicleSeen).Any(e => e.Kind == ChronicleEntryKind.Sounding && e.Get(ChronicleParameters.Level) != "none")
@@ -1858,9 +1870,25 @@ public partial class Main : Node3D
 
             CharacterId? who = entry.Characters.Count > 0 ? entry.Characters[0] : null;
             _hud.PushAlert(found.Severity, found.Title, _formatter.Format(entry), who, new SimulationClock(entry.Tick).ToString());
-            if (!_hud.Pauses(found.Category) && entry.Kind is ChronicleEntryKind.Confided or ChronicleEntryKind.StoresReported or ChronicleEntryKind.SkillImproved)
+            if (!_hud.Pauses(found.Category) && entry.Kind is ChronicleEntryKind.Confided or ChronicleEntryKind.StoresReported or ChronicleEntryKind.SkillImproved
+                    or ChronicleEntryKind.PassageBeat)
             {
                 SlowForMoment();
+            }
+
+            // The passage's acts (VOYAGE_PROPOSAL §4): each opened by its first beat.
+            if (entry.Kind == ChronicleEntryKind.PassageBeat && entry.Get(ChronicleParameters.Level) is "1" or "2" or "3")
+            {
+                var act = entry.Get(ChronicleParameters.Level);
+                _passage.ShowAct(act switch { "1" => "I", "2" => "II", _ => "III" },
+                    act switch { "1" => "Clearing the land", "2" => "The middle passage", _ => "The coast" });
+            }
+
+            // Calling at an island: the boat goes in, told as a scene while the clock waits.
+            if (entry.Kind == ChronicleEntryKind.Anchored && _runner.AnchoredAt is { } island && !_passage.Playing)
+            {
+                SetSpeed(0);
+                _passage.PlayScene(island.Name, IslandScene(island));
             }
             if (_hud.Pauses(found.Category))
             {
@@ -1881,6 +1909,32 @@ public partial class Main : Node3D
             _hud.HideAlert();
             ShowEnding(ship);
         }
+    }
+
+    // The island called at, as a scene: the anchor, the boat, the water, and whoever lives there.
+    private List<string> IslandScene(Expedition.Simulation.Voyage.Island island)
+    {
+        var ship = _runner.Campaign.Voyage?.ShipName ?? "the ship";
+        var crew = _runner.Campaign.Crew.Where(c => c.CanWork && c.Id != _runner.Campaign.CaptainId).OrderByDescending(c => c.Skills.Get("skill.seamanship")).ToList();
+        var cox = crew.FirstOrDefault()?.Name ?? "the boatswain";
+        var lines = new List<string>
+        {
+            $"{char.ToUpperInvariant(ship[0]) + ship[1..]} comes to anchor off {island.Name}. {island.Looks}",
+            $"The boat goes in with the empty casks, {cox} at the steering oar." + (island.Spring >= 0.6
+                ? " There is a stream over the sand, and the casks are filled where it runs clear."
+                : island.Spring > 0 ? " The water is a seep under the rocks, slow to fill a cask." : " There is no water to be found."),
+        };
+        if (island.Forage >= 0.5)
+        {
+            lines.Add("The watering party come back with green coconuts, birds' eggs and a turtle, and the whole ship eats.");
+        }
+
+        if (island.Settled || island.Sells.Count > 0)
+        {
+            lines.Add("People come down to the water to look at the strangers, and then to trade.");
+        }
+
+        return lines;
     }
 
     private void ShowEnding(Expedition.Simulation.Voyage.VoyageState ship)
@@ -2433,6 +2487,9 @@ public partial class Main : Node3D
         _world = new SeaAndSky { Name = "SeaAndSky" };
         _coastView = new CoastView { Name = "Coast" };
         AddChild(_coastView);
+        _passage = new PassageCaption { Name = "Passage" };
+        AddChild(_passage);
+        _passage.Finished += CarryOn;
         _islandView = new IslandView { Name = "Island" };
         AddChild(_islandView);
         AddChild(_world);

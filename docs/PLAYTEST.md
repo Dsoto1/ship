@@ -153,7 +153,7 @@ Save with **Cmd + S** and load with **Cmd + L** at any point, or from the menu (
       tools and seed beyond the ship's chest, the credit (+) first and what is wanting (−) after.
 - [ ] **Skimp and see:** sail without buying tools or seed, and the card says so.
 
-## New: a more active voyage, part 1 (2026-12-12)
+## New: a more active voyage (2026-12-12)
 
 ```
 -- --menu=none --hire=6 --sea --seadays=6
@@ -176,6 +176,13 @@ Save with **Cmd + S** and load with **Cmd + L** at any point, or from the menu (
       and the sky greys more each hour until it breaks. Hands striking the topmasts or mending rigging are seen up
       in the main shrouds (`--event=event.morning_weather --choose=reef`). About three gales in ten pass astern
       after all ("It passed astern"): then the topmasts struck early only cost her speed. A storm never passes.
+- [ ] **A passage with a shape:** three acts, each with its title high on the screen. I, Clearing the land: the
+      first evening a hand watches La Bocana's headland drop astern. II, The middle passage: the third morning the
+      convoy parts company (or, sailing after it, she is alone). Call at an island (Chart) and anchoring plays as a
+      scene: the anchorage, the boat going in for water, what there is to eat, the people if any
+      (`--island=island.aguada,anchor`); next morning an unhappy hand may ask leave to stay there. Sail past one
+      and the crew talk of it at supper. III, The coast: weed, land birds, the water's colour, the smell of land in
+      the night, each seen by Velho or Ximena if they sailed.
 
 ## 0a. Menus and saving
 
