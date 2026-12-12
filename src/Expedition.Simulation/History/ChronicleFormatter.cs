@@ -60,6 +60,8 @@ public sealed partial class ChronicleFormatter(CampaignState campaign, GameConte
             ChronicleEntryKind.LeftPort => $"{who} {entry.Get(ChronicleParameters.Reason)}.",
             ChronicleEntryKind.HammockSlung => $"A hammock slung in the hold, and the carpentry for it: berths for {entry.Get(ChronicleParameters.Level)} hands now.",
             ChronicleEntryKind.Confided => entry.Get(ChronicleParameters.Reason) ?? "",
+            ChronicleEntryKind.Provisioned => "The hold as she sailed, stowed and counted.",
+            ChronicleEntryKind.StoresReported => entry.Get(ChronicleParameters.Reason) ?? "",
             ChronicleEntryKind.CrewPaidOff => $"{who} was paid off, took a sea chest down the gangway, and will not sail with you now.",
             ChronicleEntryKind.ConvoyWarning => $"The Chamber's notice: the convoy sails at dawn, in {entry.Get(ChronicleParameters.Level)} hours.",
             ChronicleEntryKind.LeadHeard => Lead(entry.Get(ChronicleParameters.To)) is { } lead

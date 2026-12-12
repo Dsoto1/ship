@@ -776,6 +776,7 @@ public sealed partial class SimulationRunner
             DrawUpWatchBill();
             // The purse goes aboard with the captain.
             Campaign.Voyage!.Funds = funds;
+            RecordProvisioned();
         }
 
         return sailed;

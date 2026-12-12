@@ -344,4 +344,10 @@ public enum ChronicleEntryKind
 
     /// <summary>A hand's thread came up: something said or done that goes back to who they were in port (parameters: to = sea/landfall/relief, reason = the line; character: who).</summary>
     Confided,
+
+    /// <summary>The hold as the ship sailed from port (parameters: reason = item=count pairs, comma-separated).</summary>
+    Provisioned,
+
+    /// <summary>Some days out, the stores counted: what is keeping and what is not (parameters: reason = the report, level = days out).</summary>
+    StoresReported,
 }

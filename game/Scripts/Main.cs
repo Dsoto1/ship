@@ -1719,6 +1719,8 @@ public partial class Main : Node3D
                 ChronicleEntryKind.FactionFormed => (Severity.Urgent, AutoPause.Crew, "A party forms"),
                 ChronicleEntryKind.PromiseBroken => (Severity.Urgent, AutoPause.Crew, "A promise broken"),
                 ChronicleEntryKind.SkillImproved => (Severity.Positive, AutoPause.Crew, $"{NameOf(entry)} has learned"),
+                ChronicleEntryKind.StoresReported => (entry.Get(ChronicleParameters.Reason) is { } counted && (counted.Contains("down with") || counted.Contains("over the side") || counted.Contains("poured away"))
+                    ? Severity.Attention : Severity.Positive, AutoPause.Crew, "The stores counted"),
                 ChronicleEntryKind.Confided when entry.Get(ChronicleParameters.To) == SimulationRunner.ThreadSea => (Severity.Information, AutoPause.Crew, $"{NameOf(entry)}, of an evening"),
                 ChronicleEntryKind.Sounding when entry.Get(ChronicleParameters.Level) != "none"
                     && !_runner.Campaign.Chronicle.Entries.Take(_chronicleSeen).Any(e => e.Kind == ChronicleEntryKind.Sounding && e.Get(ChronicleParameters.Level) != "none")
@@ -1874,7 +1876,9 @@ public partial class Main : Node3D
     private void ShowLanded()
     {
         var site = _runner.CampSite;
+        var bought = _runner.PreparationReport();
         _hud.ShowEnding($"Landfall at {site?.Name ?? "the shore"}", CampLines(_runner.CampAssessment()) +
+            (bought.Count == 0 ? "" : "\n\nWhat La Bocana bought you:\n" + string.Join("\n", bought.OrderByDescending(l => l.Good).Select(l => $"{(l.Good ? "+" : "−")} {l.Topic}: {l.Text}"))) +
             "\n\nThe first three days are for water, shelter, fire and the stores. Rank what matters most in the Camp screen (H).",
             "Carry on", () => _hud.OpenPanel(PanelId.Ship));
     }

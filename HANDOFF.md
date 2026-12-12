@@ -103,8 +103,10 @@ Everything in `docs/MILESTONES.md` up to and including these, newest last:
   - "The charter" card in every phase (`Hud.RefreshChecklist`/`LaterChecks`);
   - the arrival scene when going ashore (`ArrivalSequence.cs`, `CampView.BoatComing`);
   - the hands' threads: lines at sea, at the landing and at the relief ship, deeper if you heard their
-    story in port (`docs/THREADS.md`).
-  Still proposed: a more active voyage, and showing what the preparation bought.
+    story in port (`docs/THREADS.md`);
+  - what the preparation bought: the stores counted ten days out, and a tally on the landing card
+    (`docs/PREPARATION_PAYOFF.md`).
+  Still proposed: a more active voyage.
 
 ## What to do next: the owner's playtest results
 

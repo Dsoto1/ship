@@ -138,6 +138,21 @@ Save with **Cmd + S** and load with **Cmd + L** at any point, or from the menu (
 - [ ] **The boat:** the company sits in the boat on the way in, the captain in the stern.
 - [ ] **Long cards scroll:** the landfall and relief cards scroll inside the frame; the buttons stay on it.
 
+## New: what the preparation bought (2026-12-12)
+
+```
+-- --menu=none --hire=6 --buy=22,23,24,10,11,18,5 --sea --seadays=11 --panel=chronicle
+-- --menu=none --hire=6 --buy=22,23,24,10,11,18,5 --sea --seadays=11 --arrive --goashore
+```
+
+(Lots: 22 Gil's water, 23 Hob's water, 24 Hob's biscuit, 10 an axe, 11 a saw, 18 wheat seed, 5 oakum.)
+
+- [ ] **Ten days out:** a card, "The stores counted": Gil's casks sweet, Hob's water smelling of the river (or
+      someone down with the flux from it), Hob's biscuit going over the side.
+- [ ] **The landing card:** scroll to the bottom for "What La Bocana bought you": the stores, spares used at sea,
+      tools and seed beyond the ship's chest, the credit (+) first and what is wanting (−) after.
+- [ ] **Skimp and see:** sail without buying tools or seed, and the card says so.
+
 ## 0a. Menus and saving
 
 Launch with nothing after the `--` (or Godot's Run button).
