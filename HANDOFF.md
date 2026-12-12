@@ -106,7 +106,7 @@ Everything in `docs/MILESTONES.md` up to and including these, newest last:
     story in port (`docs/THREADS.md`);
   - what the preparation bought: the stores counted ten days out, and a tally on the landing card
     (`docs/PREPARATION_PAYOFF.md`).
-  Still proposed: a more active voyage.
+  Still proposed: a more active voyage (`docs/VOYAGE_PROPOSAL.md`, waiting for the owner's choices).
 
 ## What to do next: the owner's playtest results
 
