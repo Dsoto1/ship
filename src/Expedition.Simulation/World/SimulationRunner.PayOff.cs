@@ -30,6 +30,11 @@ public sealed partial class SimulationRunner
             return CommandResult.Rejected("They are not signed on.");
         }
 
+        if (Campaign.Passengers.Contains(id))
+        {
+            return PutAshore(port, rules, id, character);
+        }
+
         var captain = Campaign.CaptainId;
         port.Unhire(id);
         port.MarkGone(id);
@@ -58,12 +63,38 @@ public sealed partial class SimulationRunner
         return CommandResult.Ok();
     }
 
+    // A passenger (and whoever came with them) put ashore again: their fare back, and no hard feelings aboard.
+    private CommandResult PutAshore(Port.PortState port, Port.PortRules rules, CharacterId id, Character character)
+    {
+        var party = new[] { id }.Concat(PersonOf(id)?.Seeking?.Together is { } together && CharacterFor(together) is { } other
+            && Campaign.Passengers.Contains(other.Id) ? [other.Id] : Array.Empty<CharacterId>()).ToList();
+        var quay = Location(rules.Location);
+        var gangway = quay.Spots.FirstOrDefault(s => s.Id == rules.Gangway)?.Cell;
+        foreach (var who in party)
+        {
+            Disembark(port, rules, who);
+            port.Unhire(who);
+            port.MarkGone(who);
+            Campaign.Characters[who].Membership = Membership.Local;
+            Campaign.AbandonTask(who);
+            SetCell(who, quay.Id, gangway is { } at ? NearestFree(quay, at) : FreeCell(quay));
+            Campaign.Record(ChronicleEntryKind.CrewPaidOff, [new(ChronicleParameters.Reason, "passenger")], who);
+        }
+
+        if (Campaign.CaptainId is { } master)
+        {
+            Campaign.ChangeRelationship(id, master, RelationshipDimension.Trust, -10, "was put ashore");
+        }
+
+        return CommandResult.Ok();
+    }
+
     /// <summary>Whether this person was paid off (and so will not sign on again).</summary>
     public bool PaidOff(CharacterId id) => Campaign.Chronicle.Entries.Any(e => e.Kind == ChronicleEntryKind.CrewPaidOff && e.Characters.Contains(id));
 
     /// <summary>True for a day after the captain paid someone off: the port talks, and berths cost a tenth more.</summary>
     public bool TalkedOfForPayingOff => Campaign.Chronicle.Entries.Any(e =>
-        e.Kind == ChronicleEntryKind.CrewPaidOff && Campaign.Clock.Tick - e.Tick < TalkOfPayingOff);
+        e.Kind == ChronicleEntryKind.CrewPaidOff && e.Get(ChronicleParameters.Reason) != "passenger" && Campaign.Clock.Tick - e.Tick < TalkOfPayingOff);
 
     // The nearest free walkable cell to a point.
     private GridPosition NearestFree(LocationDefinition location, GridPosition near)

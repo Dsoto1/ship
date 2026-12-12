@@ -104,6 +104,18 @@ public sealed class CampaignState
     /// <summary>The number the next household takes.</summary>
     public int NextHousehold { get; internal set; } = 1;
 
+    private readonly HashSet<CharacterId> _passengers = [];
+
+    /// <summary>
+    /// Passengers (CREW_PROPOSAL §3): signed on apart from the crew's berths, with their own stores in their own
+    /// chests. They stand no watch and work no ship; ashore they are settlers like anyone.
+    /// </summary>
+    public IReadOnlySet<CharacterId> Passengers => _passengers;
+
+    internal void AddPassenger(CharacterId id) => _passengers.Add(id);
+
+    internal void RemovePassenger(CharacterId id) => _passengers.Remove(id);
+
     /// <summary>True while the crew are on short rations.</summary>
     public bool Rationing { get; internal set; }
 

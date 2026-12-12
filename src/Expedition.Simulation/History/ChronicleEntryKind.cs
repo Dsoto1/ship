@@ -359,4 +359,7 @@ public enum ChronicleEntryKind
     /// passed:island; level = the act it opens, 0 if none; to = a detail: convoy/after, or the island).
     /// </summary>
     PassageBeat,
+
+    /// <summary>A passenger's own stores are eaten: from now on they eat from the ship's (character: who).</summary>
+    OwnStoresEaten,
 }

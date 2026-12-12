@@ -38,6 +38,12 @@ public sealed record PortRules
     /// <summary>The room in the hold a slung hammock takes from the stores.</summary>
     public double BerthLitres { get; init; } = 40;
 
+    /// <summary>Most passengers, in places of their own apart from the crew's berths (CREW_PROPOSAL §3).</summary>
+    public int MostPassengers { get; init; } = 4;
+
+    /// <summary>Days of food and water a passenger brings in their own chest.</summary>
+    public int PassengerDays { get; init; } = 30;
+
     /// <summary>Fewest hired hands to sail with.</summary>
     public required int MinimumCrew { get; init; }
 
@@ -691,6 +697,15 @@ public sealed record BerthTerms
 
     /// <summary>What they say when he asks before they trust him that far.</summary>
     public string? NotYet { get; init; }
+
+    /// <summary>
+    /// A passenger, not a hand (CREW_PROPOSAL §3): they pay (a negative advance), take a passenger's place rather
+    /// than a berth, bring their own stores, and stand no watch.
+    /// </summary>
+    public bool Passenger { get; init; }
+
+    /// <summary>Someone (a person ID) who comes too, on the same terms, or null: a wife, a servant.</summary>
+    public string? Together { get; init; }
 }
 
 /// <summary>When and why someone stops waiting for a berth.</summary>

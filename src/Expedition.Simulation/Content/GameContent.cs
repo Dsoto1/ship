@@ -431,12 +431,17 @@ public sealed class GameContent
                 .Concat(person.Traits.Where(t => !Traits.ContainsKey(t)))
                 .Concat((person.Seeking?.Claims.Keys ?? []).Concat(person.Knows.SelectMany(k => k.Levels.Keys)).Where(k => !KnownTopic(k)))
                 .Concat(person.Knows.Select(k => k.About).Concat(person.Secrets.Select(s => s.WithPerson).OfType<string>())
-                    .Concat(person.Seeking?.WontSailWith.Select(a => a.Person) ?? []).Where(p => !ids.Contains(p)))
+                    .Concat(person.Seeking?.WontSailWith.Select(a => a.Person) ?? []).Concat(person.Seeking?.Together is { } together ? [together] : []).Where(p => !ids.Contains(p)))
                 .Concat(person.Secrets.Select(s => s.During).Where(t => !Tasks.ContainsKey(t)))
                 .ToList();
             if (unknown.Count > 0)
             {
                 errors.Add($"{where}: unknown {string.Join(", ", unknown)}.");
+            }
+
+            if (person.Seeking is { Together: not null } comes && (!comes.Passenger || comes.Asks > 0 || comes.Lowest > 0))
+            {
+                errors.Add($"{where}: only a passenger who pays brings someone with them.");
             }
 
             // Conversations: every topic's needs and gifts must exist, so nothing opens on a typo.

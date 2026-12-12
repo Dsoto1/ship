@@ -923,7 +923,9 @@ public sealed partial class SimulationRunner(CampaignState campaign, GameContent
     /// <param name="feeding">How many to feed, if not the crew as it is (in port: a full crew).</param>
     public (double FoodDays, double WaterDays) SupplyForecast(int? feeding = null)
     {
-        var mouths = feeding ?? Campaign.Crew.Count(c => c.SurvivalState is SurvivalState.Alive or SurvivalState.Incapacitated);
+        // Passengers eat from their own chests while those last.
+        var mouths = feeding ?? Campaign.Crew.Count(c => c.SurvivalState is SurvivalState.Alive or SurvivalState.Incapacitated
+            && !(Campaign.Passengers.Contains(c.Id) && Content.Foods.Any(f => Campaign.Inventories[c.InventoryId].Count(f.Id) > 0)));
         if (mouths == 0)
         {
             return (0, 0);
@@ -1325,6 +1327,7 @@ public sealed partial class SimulationRunner(CampaignState campaign, GameContent
                 Sicken(character, food);
                 Ledger(character.Id, TrackedNeed.Hunger, food.Id, character.Needs.Hunger - before);
                 Campaign.FoodShortageRecorded = false;
+                NoteOwnStores(character);
             }
             else if (!Campaign.FoodShortageRecorded)
             {
@@ -1574,6 +1577,17 @@ public sealed partial class SimulationRunner(CampaignState campaign, GameContent
 
     private ItemDefinition? TakeFirstAvailable(Character character, IReadOnlyList<ItemDefinition> candidates)
     {
+        // What they carry themselves first (a passenger's own stores), then the shared store.
+        var personal = Campaign.Inventories[character.InventoryId];
+        foreach (var item in candidates)
+        {
+            if (personal.Count(item.Id) > 0)
+            {
+                personal.TryRemove(item.Id, 1);
+                return item;
+            }
+        }
+
         foreach (var item in candidates)
         {
             if (Available(character, item.Id) > 0)

@@ -1394,6 +1394,7 @@
     "language.lusaran": 2
    },
    "seeking": {
+    "passenger": true,
     "asks": -400,
     "lowest": -400,
     "pitch": "\"I will pay for my passage, Captain, and bring my own sword. I have commanded men before. That it ended badly is a matter between me and the King.\"",
@@ -1462,12 +1463,13 @@
      "about": "person.gil",
      "text": "Gil makes my casks. He'd sail, he says, if the advance was right.",
      "where": "the cooperage on the workshop street"
-    }
+    },
+    {"id": "lead.corbalan_varzi", "about": "person.varzi", "text": "Micer Varzi, the Ligurese, has been asking what the Garza carries and where. If he isn't aboard her when she sails, I'm a Brennishman.", "where": "the counting house on the square"}
    ]
   },
   {
    "id": "person.ines",
-   "conversation": {"first": "The landlady sizes you up from the door, keys jingling at her belt. \"Captain of the Garza! Come in, come in. There's a stool by the fire, and nobody in this town says anything I don't hear by supper.\"", "again": "\"Captain! Your stool's warm.\" Inés wipes a cup and sets it down by you.", "topics": [{"id": "topic.ines.who", "ask": "Who's looking for a ship?", "says": "\"Half my customers, since you came. The ones worth having: Velho, the Lusaran pilot, at the chart table till noon; the young topman Rodrigo, who'll tell you himself; and my own cook, Nuño, God help me.\"", "leads": ["lead.ines_velho", "lead.ines_rodrigo", "lead.ines_nuno"], "trust": 3, "affection": 2}, {"id": "topic.ines.velho", "ask": "What do you make of Velho?", "after": ["topic.ines.who"], "says": "\"Knows that coast better than any Castrenan alive, they say. Proud as a bishop. Drinks alone, pays on the nail, and goes out after dark, and none of my business where.\"", "trust": 2}, {"id": "topic.ines.pons", "ask": "And the barber, Pons?", "after": ["topic.ines.who"], "says": "\"Pons? Owes money to half the Arenal, and Grilo the other half. A good hand with a knife, mind. He set my boy's arm and it healed straight.\"", "trust": 2, "about": "person.pons", "tells": ["fact.pons_debts"]}, {"id": "topic.ines.pascual", "ask": "The young man who waits by the board, Pascual?", "after": ["topic.ines.who"], "says": "\"Pascual? His mother's the candle-seller. He's never been past the bar, whatever he tells you, the lamb.\"", "trust": 2, "about": "person.pascual", "tells": ["fact.pascual_never_sailed"]}, {"id": "topic.ines.nuno", "ask": "You'd let Nuño go?", "after": ["topic.ines.who"], "says": "She snorts. \"Let him? He'll go if I tie him to the spit. Five years he's cooked for me, and good, not as good as he says. Take him, Captain, and feed them properly. I'll find someone.\" She doesn't look at the kitchen door.", "affection": 4}]},
+   "conversation": {"first": "The landlady sizes you up from the door, keys jingling at her belt. \"Captain of the Garza! Come in, come in. There's a stool by the fire, and nobody in this town says anything I don't hear by supper.\"", "again": "\"Captain! Your stool's warm.\" Inés wipes a cup and sets it down by you.", "topics": [{"id": "topic.ines.who", "ask": "Who's looking for a ship?", "says": "\"Half my customers, since you came. The ones worth having: Velho, the Lusaran pilot, at the chart table till noon; the young topman Rodrigo, who'll tell you himself; and my own cook, Nuño, God help me.\"", "leads": ["lead.ines_velho", "lead.ines_rodrigo", "lead.ines_nuno"], "trust": 3, "affection": 2}, {"id": "topic.ines.velho", "ask": "What do you make of Velho?", "after": ["topic.ines.who"], "says": "\"Knows that coast better than any Castrenan alive, they say. Proud as a bishop. Drinks alone, pays on the nail, and goes out after dark, and none of my business where.\"", "trust": 2}, {"id": "topic.ines.pons", "ask": "And the barber, Pons?", "after": ["topic.ines.who"], "says": "\"Pons? Owes money to half the Arenal, and Grilo the other half. A good hand with a knife, mind. He set my boy's arm and it healed straight.\"", "trust": 2, "about": "person.pons", "tells": ["fact.pons_debts"]}, {"id": "topic.ines.pascual", "ask": "The young man who waits by the board, Pascual?", "after": ["topic.ines.who"], "says": "\"Pascual? His mother's the candle-seller. He's never been past the bar, whatever he tells you, the lamb.\"", "trust": 2, "about": "person.pascual", "tells": ["fact.pascual_never_sailed"]}, {"id": "topic.ines.passage", "ask": "Anyone wanting passage, not a berth?", "after": ["topic.ines.who"], "says": "\"Passengers? Settlers, you mean, with their own biscuit.\" She counts on her fingers. \"Don Fernán, the gentleman, you know. Paco and his Catalina, who want land. Marta at the ropewalk. Father Anselmo, if you'll have a priest who snores. And the Ligurese, Varzi, would go to watch the trade, I'd wager. They don't take a berth, Captain, they take room in your hold.\"", "trust": 2}, {"id": "topic.ines.nuno", "ask": "You'd let Nuño go?", "after": ["topic.ines.who"], "says": "She snorts. \"Let him? He'll go if I tie him to the spit. Five years he's cooked for me, and good, not as good as he says. Take him, Captain, and feed them properly. I'll find someone.\" She doesn't look at the kitchen door.", "affection": 4}]},
    "greetings": [{"standing": 1, "text": "\"Captain! There's a stool by the fire if you want to hear who's looking for a ship.\""}, {"standing": 2, "text": "\"Half my customers want a berth on the Garza now. The other half want to know where she's going.\""}],
    "name": "Inés Rubio",
    "age": 44,
@@ -1580,6 +1582,7 @@
   },
   {
    "id": "person.catalina",
+   "conversation": {"first": "\"The Garza's captain!\" The fishwife wipes her hands on her apron, which does not help them. \"Has Paco asked you yet? He has not. He will stand by that mule till the convoy has sailed.\"", "again": "\"Captain!\" Catalina, loud enough for the whole fish market.", "topics": [{"id": "topic.catalina.coast", "ask": "You want to go to the Ember Coast?", "says": "\"I want a house with a door that is ours, and a garden, and no fish. Well, fish. But my own.\" She laughs, loud enough for the quay. \"Ask Paco. He has the money; I have the sense.\"", "claims": {"skill.fishing": 3}, "affection": 3}]},
    "name": "Catalina",
    "age": 38,
    "sex": "Female",
@@ -1635,7 +1638,9 @@
   },
   {
    "id": "person.anselmo",
-   "conversation": {"first": "The old priest is sweeping his own chapel step. \"Captain. Come to ask God's blessing on the Garza, or on yourself? Either is welcome; both is better.\"", "again": "\"Captain.\" Father Anselmo leans on his broom.", "topics": [{"id": "topic.anselmo.pascual", "ask": "Do you know young Pascual Mena?", "says": "\"Since he was baptised. He has never been further than the river mouth, God keep him, whatever he says to you. He works hard. His mother will break her heart.\"", "leads": ["lead.anselmo_pascual"], "trust": 2, "about": "person.pascual", "tells": ["fact.pascual_never_sailed"]}, {"id": "topic.anselmo.bartolo", "ask": "And Bartolo, the old carpenter?", "says": "\"We have argued every Sunday for thirty years. He is the best man in this parish and he will die at sea if you take him, and he would rather that than die in his bed.\" He looks at you. \"Take him, if he wants to go.\"", "affection": 3}, {"id": "topic.anselmo.coast", "ask": "Have the Company ships come back, Father?", "says": "\"Some. I have buried the names of more than came back. I keep a list, Captain; I would be glad not to add your crew to it.\"", "trust": 3}]},
+   "skills": {"skill.first_aid": 2, "skill.persuasion": 3},
+   "conversation": {"first": "The old priest is sweeping his own chapel step. \"Captain. Come to ask God's blessing on the Garza, or on yourself? Either is welcome; both is better.\"", "again": "\"Captain.\" Father Anselmo leans on his broom.", "topics": [{"id": "topic.anselmo.pascual", "ask": "Do you know young Pascual Mena?", "says": "\"Since he was baptised. He has never been further than the river mouth, God keep him, whatever he says to you. He works hard. His mother will break her heart.\"", "leads": ["lead.anselmo_pascual"], "trust": 2, "about": "person.pascual", "tells": ["fact.pascual_never_sailed"]}, {"id": "topic.anselmo.bartolo", "ask": "And Bartolo, the old carpenter?", "says": "\"We have argued every Sunday for thirty years. He is the best man in this parish and he will die at sea if you take him, and he would rather that than die in his bed.\" He looks at you. \"Take him, if he wants to go.\"", "affection": 3}, {"id": "topic.anselmo.coast", "ask": "Have the Company ships come back, Father?", "says": "\"Some. I have buried the names of more than came back. I keep a list, Captain; I would be glad not to add your crew to it.\"", "trust": 3}, {"id": "topic.anselmo.passage", "ask": "The colony will want a priest, Father.", "after": ["topic.anselmo.coast"], "seeking": true, "terms": true, "says": "He is quiet a long time. \"It will. And I am old, and the chapel is falling down, and the bishop will send a young man who has never buried anyone.\" He sets the broom against the wall. \"I can pay nothing, Captain; the Church does not pay. But the parish will give me a month of biscuit, and I can sit with the sick, and say the words over the dead, which you will need, God help you.\""}]},
+   "seeking": {"passenger": true, "asks": 0, "lowest": 0, "pitch": "\"Nothing for the passage, Captain, and my own biscuit. I can nurse the sick, and bury the dead, and marry the living.\"", "claims": {"skill.first_aid": 2}},
    "greetings": [{"standing": 1, "text": "\"Go with God, Captain. Bring them back, if you can.\""}, {"standing": 3, "text": "\"I will say a Mass for the Garza on the morning she sails.\""}],
    "name": "Father Anselmo",
    "age": 63,
@@ -1689,11 +1694,15 @@
      "about": "person.pascual",
      "text": "The candle-seller's boy, Pascual, wants a ship, God help him, and his mother will not hear of it.",
      "where": "hauling on the quay most days"
-    }
+    },
+    {"id": "lead.anselmo_paco", "about": "person.paco", "text": "Paco the carter and his Catalina want land on the coast, and would pay their own way. He will never ask you; she will make him.", "where": "with his mule on the quay, or at the fish market"},
+    {"id": "lead.anselmo_marta", "about": "person.marta", "text": "Marta at the ropewalk has had nothing to keep her here since her husband drowned. She would go as a settler, and she makes good rope.", "where": "the ropewalk, walking backwards"}
    ]
   },
   {
    "id": "person.varzi",
+   "conversation": {"first": "Micer Varzi does not look up from his tally until the line is added. \"Captain. The Company's ship. I have been meaning to speak with you.\"", "again": "\"Captain.\" Varzi closes the ledger on one finger, keeping the place.", "topics": [{"id": "topic.varzi.trade", "ask": "What does your house want on the Ember Coast?", "says": "\"Embrawood, first. Then whatever the people there will take for it, and at what price, before the Lusarans learn it.\" He smiles without much in it. \"The house of Ledra–Varzi would like to know that first. I would like to be the one who tells them.\"", "claims": {"skill.negotiation": 4}, "trust": 2}, {"id": "topic.varzi.terms", "ask": "You want to sail with us?", "after": ["topic.varzi.trade"], "seeking": true, "terms": true, "says": "\"As a passenger, at my own cost: six hundred, and my own biscuit and water, so your sailors need not feed a Ligurese. I will keep the accounts of the trade, if you like. Better me than nobody.\""}, {"id": "topic.varzi.whose", "ask": "And whose man are you, aboard my ship?", "after": ["topic.varzi.terms"], "says": "\"The house's, Captain. As you are the Chamber's.\" He considers you. \"When the two want the same thing, you will find me very useful.\"", "respect": 2}]},
+   "seeking": {"passenger": true, "asks": -600, "lowest": -600, "pitch": "\"Six hundred for the passage, and I feed myself. The house wants an eye on that coast; better mine than a stranger's.\"", "claims": {"skill.negotiation": 4, "skill.languages": 3}},
    "greetings": [{"standing": 1, "text": "\"Captain. The Company expects the convoy, not the day after.\""}, {"standing": 3, "text": "\"The Chamber is satisfied, Captain. So, for now, is the Company.\""}],
    "name": "Micer Lorenzo Varzi",
    "age": 36,
@@ -2139,6 +2148,9 @@
   },
   {
    "id": "person.paco",
+   "skills": {"skill.animal_handling": 3, "skill.carpentry": 1},
+   "conversation": {"first": "The carter goes on talking to his mule a moment longer before he turns round. \"Captain. She says I should ask you. I say it is no use asking.\"", "again": "\"Captain.\" Paco rubs the mule's nose. \"Still here, the both of us.\"", "topics": [{"id": "topic.paco.land", "ask": "Who says you should ask me?", "says": "\"Catalina. My wife. Twenty years I have carted other men's wine and she has gutted other men's fish, and we have a room over the fish market and nothing that is ours.\" He looks at the mule. \"They say there is land on that coast for anyone who will dig it.\"", "affection": 3}, {"id": "topic.paco.terms", "ask": "What could you pay, for the passage?", "after": ["topic.paco.land"], "seeking": true, "terms": true, "says": "\"Two hundred, for the both of us. It is all we have, near enough. We bring our own biscuit and water, a month of it; Catalina has it counted. I can carry and dig, and she can fish, and neither of us is afraid of work.\""}, {"id": "topic.paco.mule", "ask": "And the mule?", "after": ["topic.paco.land"], "says": "\"Stays with my brother.\" He says it quickly, and does not say anything more for a while.", "affection": 2}]},
+   "seeking": {"passenger": true, "together": "person.catalina", "asks": -200, "lowest": -200, "pitch": "\"Two hundred for the both of us, Catalina and me, and our own stores. We want land, Captain, that is all.\"", "claims": {"skill.animal_handling": 3}},
    "name": "Paco",
    "age": 45,
    "sex": "Male",
@@ -2300,6 +2312,9 @@
   },
   {
    "id": "person.marta",
+   "leads": [{"id": "lead.marta_anselmo", "about": "person.anselmo", "text": "Father Anselmo says a colony needs a priest more than a fort. He means himself, the old fool, and he means it.", "where": "the waterfront chapel"}],
+   "conversation": {"first": "Marta does not stop walking backwards, paying the yarn out between her fingers. \"Talk while I walk, Captain. If I stop, the yarn kinks.\"", "again": "\"Captain.\" Marta is at the far end of the ropewalk again, coming back.", "topics": [{"id": "topic.marta.walk", "ask": "You work the ropewalk alone?", "says": "\"Since my husband drowned off the bar, three winters back. It was his walk. It is mine now, and the guild lets me keep it because I make better rope than they do.\" She does not say it proudly; it is just so.", "claims": {"skill.crafting": 3}, "affection": 2}, {"id": "topic.marta.terms", "ask": "Would you leave it, for the Ember Coast?", "after": ["topic.marta.walk"], "seeking": true, "terms": true, "says": "\"I would. Everything here is his. Three hundred for the passage, and I bring my own food and water. And Captain: a colony that cannot make its own rope is a colony waiting for a ship.\""}]},
+   "seeking": {"passenger": true, "asks": -300, "lowest": -300, "pitch": "\"Three hundred, and my own stores. I make rope; you will want rope.\"", "claims": {"skill.crafting": 3}},
    "song": {"voice": "woman", "title": "The Ropewalk Song", "says": "Marta the ropemaker sings the song they walk backwards to on the ropewalk, slow and long. Her voice is the best in the room, and the room knows it.", "lines": ["Walk back, walk back, the yarn runs true,", "the hemp is long and the day is too..."]},
    "name": "Marta la Cordelera",
    "age": 35,

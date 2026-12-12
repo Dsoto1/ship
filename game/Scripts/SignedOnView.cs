@@ -122,7 +122,9 @@ public partial class SignedOnView : Control
         _portrait.GetParent<Control>().Visible = _portrait.Texture is not null;
         _name.Text = character.Name;
         _who.Text = person is null ? "" : char.ToUpperInvariant(person.Occupation[0]) + person.Occupation[1..];
-        _agreed.Text = advance < 0 ? $"Sails as a passenger, paying {-advance} sueldos." : $"An advance of {advance} sueldos, paid from the purse.";
+        _agreed.Text = runner.IsPassenger(id)
+            ? $"Sails as a passenger{(advance < 0 ? $", paying {-advance} sueldos" : "")}, with {runner.Content.Port!.PassengerDays} days of their own stores. Stands no watch; ashore, a settler."
+            : advance < 0 ? $"Sails as a passenger, paying {-advance} sueldos." : $"An advance of {advance} sueldos, paid from the purse.";
 
         foreach (var child in _brings.GetChildren())
         {
@@ -145,10 +147,15 @@ public partial class SignedOnView : Control
 
         var port = runner.Campaign.Port!;
         var rules = runner.Content.Port!;
-        var hands = port.Hired.Count;
+        var hands = runner.HandsSignedOn;
         _crew.Text = hands >= rules.MinimumCrew
             ? $"Hands signed on: {hands} of {runner.BerthsAboard} berths. Enough to sail."
             : $"Hands signed on: {hands}. The Garza wants {rules.MinimumCrew - hands} more before she sails.";
+        if (runner.Campaign.Passengers.Count > 0)
+        {
+            _crew.Text += $"\nPassengers: {runner.Campaign.Passengers.Count} of {rules.MostPassengers} places.";
+        }
+
         _crew.AddThemeColorOverride("font_color", hands >= rules.MinimumCrew ? new Color("#2E6B3A") : Ui.InkDark);
         _next.Text = hands >= rules.MinimumCrew ? "Stores next, then the convoy." : "The journal (X) says who else to find.";
 

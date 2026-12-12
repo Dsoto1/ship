@@ -956,7 +956,7 @@ public partial class Hud : CanvasLayer
             _readiness[name].Set(share * 100, word, severity, tip);
         }
 
-        var hands = runner.Campaign.Port!.Hired.Count;
+        var hands = runner.HandsSignedOn;
         Set("Sailing", hands / (double)rules.Berths + 0.1 * Knowing("skill.seamanship"), $"{hands} hands signed of {runner.BerthsAboard} berths; {Knowing("skill.seamanship")} know the sea."
             + (runner.Crowded > 0 ? $" Crowded: {hands} in a hold built for {rules.Berths}." : ""));
         Set("Navigation", Best("skill.navigation"), "The best navigator aboard: who can take the sun, keep the reckoning and know the coast.");
@@ -1017,7 +1017,7 @@ public partial class Hud : CanvasLayer
         var hours = (rules.Departure.Tick - runner.Campaign.Clock.Tick) / (double)SimulationClock.TicksPerHour;
         var items = new List<(bool Done, string Text, string Tip)>
         {
-            (port.Hired.Count >= rules.MinimumCrew, $"Sign on hands ({port.Hired.Count}/{rules.MinimumCrew})", "The Garza will not sail with fewer. Talk with people; the journal (X) says who to find."),
+            (runner.HandsSignedOn >= rules.MinimumCrew, $"Sign on hands ({runner.HandsSignedOn}/{rules.MinimumCrew})", "The Garza will not sail with fewer. Talk with people; the journal (X) says who to find."),
             (Knowing("skill.navigation") > 0, $"Find someone who knows the way ({Math.Min(1, Knowing("skill.navigation"))}/1)", "A pilot or a navigator: no one aboard has been to the Ember Coast."),
             (Knowing("skill.first_aid") + Knowing("skill.surgery") > 0, "Find someone to treat the sick (optional)", "A barber-surgeon keeps the flux and the fever from emptying the berths."),
             (Math.Min(food, water) >= low, $"Buy stores for the passage ({Math.Floor(Math.Min(food, water)):0}/{low} days)", $"Water and food for {sailing} aboard, from the chandler and the cooper (Cargo, C)."),
@@ -1323,7 +1323,7 @@ public partial class Hud : CanvasLayer
                 ? (Ui.IconTime, $"Sails in {Math.Floor(hours):0} h", hours < 6 ? Severity.Urgent : hours < 12 ? Severity.Attention : Severity.Information,
                     $"The convoy sails at dawn on day {rules.Departure.Day}. After that, every half day in port costs {rules.LateFeePerHalfDay} sueldos.", PanelId.Expedition)
                 : (Ui.IconTime, "The convoy has sailed", Severity.Critical, $"Every half day in port now costs {rules.LateFeePerHalfDay} sueldos.", PanelId.Expedition));
-            var signed = port.Hired.Count;
+            var signed = runner.HandsSignedOn;
             chips.Add(signed < rules.MinimumCrew
                 ? (Ui.IconPeople, $"Crew {signed}/{rules.MinimumCrew}", Severity.Attention, $"The Garza needs at least {rules.MinimumCrew} hands to sail. Find people through the journal (X).", PanelId.Expedition)
                 : runner.Crowded > 0
@@ -1705,7 +1705,7 @@ public partial class Hud : CanvasLayer
         {
             var leads = rules.AllLeads().ToDictionary(l => l.Lead.Id, l => l.Lead);
             var open = port.Leads.Select(l => leads[l.LeadId]).LastOrDefault(l => runner.CharacterFor(l.About) is { } who && !port.TalkedTo.Contains(who.Id) && !port.Gone.Contains(who.Id));
-            var need = rules.MinimumCrew - port.Hired.Count;
+            var need = rules.MinimumCrew - runner.HandsSignedOn;
             var first = need > 0 ? $"{Ui.IconLead} Sign on {need} more {(need == 1 ? "hand" : "hands")} before the convoy sails" : $"{Ui.IconLead} Buy stores, then set sail (X)";
             return open is null
                 ? first + (port.Leads.Count == 0 ? "\n   Ask around: the landlady, the chandler, the Chamber's notices." : "")
@@ -2198,7 +2198,8 @@ public partial class Hud : CanvasLayer
             var captain = id == runner.Campaign.CaptainId && !character.Name.StartsWith("Captain") ? " (captain)" : "";
             var concerns = Concerns(character);
             var worst = concerns.Count > 0 ? concerns.Max(c => c.Severity) : Severity.Positive;
-            var watch = runner.Campaign.Voyage is { } ship && ship.Watches.ContainsKey(id) ? $" · {WatchShort(ship.WatchOf(id))}" : "";
+            var watch = runner.IsPassenger(id) && runner.Campaign.Camp is null ? " · passenger"
+                : runner.Campaign.Voyage is { } ship && ship.Watches.ContainsKey(id) ? $" · {WatchShort(ship.WatchOf(id))}" : "";
             // Their state at a glance: a mark and colour for the worst of it, then what they are doing.
             var grievance = runner.Campaign.Life.GrievanceOf(id).Stage;
             if (grievance > Expedition.Simulation.Characters.GrievanceStage.None)
@@ -2352,6 +2353,13 @@ public partial class Hud : CanvasLayer
             ? $" ({Math.Min(1, task.Progress / runner.Content.Tasks[task.DefinitionId].DurationMinutes):P0})"
             : "";
         _doing.Text = $"Doing: {Activity(runner, character)}{progress}";
+        if (runner.IsPassenger(character.Id) && runner.Campaign.Camp is null)
+        {
+            var (food, water) = runner.OwnStores(character.Id);
+            _doing.Text += food > 0
+                ? $"\nA passenger: no watch. Their own stores, about {Math.Floor(food):0} days of food and {Math.Floor(water):0} of water."
+                : "\nA passenger: no watch. Their own food is gone; they eat the ship's.";
+        }
         RefreshLife(runner, character);
         RefreshLearning(runner, character);
         void Need(string key, double value, string mild, string severe, string tip)

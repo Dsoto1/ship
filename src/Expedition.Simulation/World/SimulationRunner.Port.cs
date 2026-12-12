@@ -581,7 +581,14 @@ public sealed partial class SimulationRunner
         }
 
         var rules = Content.Port!;
-        if (port.Hired.Count >= BerthsAboard)
+        if (seeking.Passenger)
+        {
+            if (WhyNoPassage(id) is { } full)
+            {
+                return CommandResult.Rejected(full);
+            }
+        }
+        else if (HandsSignedOn >= BerthsAboard)
         {
             return CommandResult.Rejected(port.Hammocks < rules.MostHammocks
                 ? $"Every berth is taken ({BerthsAboard}). The chandler can sling hammocks in the hold for more."
@@ -647,6 +654,12 @@ public sealed partial class SimulationRunner
         }
 
         port.Funds -= advance;
+        if (seeking.Passenger)
+        {
+            Embark(port, rules, id, advance);
+            return CommandResult.Ok();
+        }
+
         SignOn(port, rules, id, advance);
         return CommandResult.Ok();
     }
@@ -660,6 +673,12 @@ public sealed partial class SimulationRunner
         if (Content.Port is not { } rules || Campaign.Port is not { } port || PersonOf(id)?.Seeking is null || port.Hired.Contains(id) || port.Gone.Contains(id))
         {
             return CommandResult.Rejected("Not someone looking for a berth here.");
+        }
+
+        if (PersonOf(id)!.Seeking!.Passenger)
+        {
+            Embark(port, rules, id, 0);
+            return CommandResult.Ok();
         }
 
         SignOn(port, rules, id, 0);
@@ -755,9 +774,9 @@ public sealed partial class SimulationRunner
             return CommandResult.Rejected("The ship is not in port.");
         }
 
-        if (port.Hired.Count < rules.MinimumCrew)
+        if (HandsSignedOn < rules.MinimumCrew)
         {
-            return CommandResult.Rejected($"{Capital(shipName)} needs at least {rules.MinimumCrew} hands to sail; {port.Hired.Count} are signed on.");
+            return CommandResult.Rejected($"{Capital(shipName)} needs at least {rules.MinimumCrew} hands to sail; {HandsSignedOn} are signed on.");
         }
 
         var moved = Campaign.TryTransitionTo(CampaignPhase.Voyage, Campaign.Clock.Tick <= rules.Departure.Tick

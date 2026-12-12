@@ -269,10 +269,11 @@ public partial class PortHud : CanvasLayer
         var talked = port.TalkedTo.Contains(id);
         _cardSeeking.Text = runner.PaidOff(id) ? "Paid off. Will not sail with you now."
             : port.Gone.Contains(id) ? "Gone from the port."
-            : port.Hired.Contains(id) ? "Signed on."
+            : port.Hired.Contains(id) ? runner.IsPassenger(id) ? $"Aboard as a passenger, with {runner.Content.Port!.PassengerDays} days of their own stores." : "Signed on."
             : person?.Seeking is not null && talked && !runner.TermsHeard(id) ? "Looking for a berth. Ask what they would want."
             : person?.Seeking is { } seeking && talked
-                ? seeking.Asks < 0 ? $"Wants passage. Offers to pay {-seeking.Asks} sueldos." : $"Wants a berth. Asks an advance of {seeking.Asks} sueldos."
+                ? seeking.Passenger ? $"Wants passage{(runner.CompanionOf(id) is { } with ? $", with {with.Name}" : "")}, and brings their own stores. Offers to pay {Math.Max(0, -seeking.Asks)} sueldos."
+                : seeking.Asks < 0 ? $"Wants passage. Offers to pay {-seeking.Asks} sueldos." : $"Wants a berth. Asks an advance of {seeking.Asks} sueldos."
             : talked ? "Not looking for a berth."
             : "Talk to them to learn whether they want work.";
         _cardSeeking.AddThemeColorOverride("font_color", person?.Seeking is not null && talked ? Ui.Brass : Ui.InkSoft);
@@ -334,7 +335,7 @@ public partial class PortHud : CanvasLayer
         if (_payOffArmed != id)
         {
             _payOffArmed = null;
-            _payOff.Text = "Pay off…";
+            _payOff.Text = runner.IsPassenger(id) ? "Put ashore…" : "Pay off…";
         }
         _claimText.Visible = _claimRow.Visible;
         _claimText.Text = claim.Claim is { Debtor.Length: 0 } account ? $"The Garza owes him {account.Amount} sueldos for stores."
@@ -342,7 +343,10 @@ public partial class PortHud : CanvasLayer
             ? $"Claims {open.Amount} sueldos that {debtor.Name} owes him."
             : "";
         _offerButton.Disabled = !seekingNow;
-        _offerButton.TooltipText = seekingNow
+        _offerButton.Text = person?.Seeking?.Passenger == true ? "Give passage" : "Offer a berth";
+        _offerButton.TooltipText = seekingNow && person!.Seeking!.Passenger
+            ? runner.WhyNoPassage(id) ?? $"Take them as a passenger, for what they pay: a place in the hold ({runner.Content.Port!.BerthLitres:0} litres of it), not a berth. They bring their own stores and stand no watch."
+            : seekingNow
             ? "Offer an advance on wages. Too little insults; some will not sail with certain others, or under a captain they distrust."
             : talked ? "They are not looking for a berth." : "Talk to them first: you do not yet know whether they want work.";
         _demonstrateButton.Disabled = !seekingNow || _demoChoices.Count == 0;
@@ -488,7 +492,7 @@ public partial class PortHud : CanvasLayer
                 if (_payOffArmed != id)
                 {
                     _payOffArmed = id;
-                    _payOff.Text = "Pay off: are you sure? They keep the advance";
+                    _payOff.Text = _runner?.IsPassenger(id) == true ? "Put ashore: are you sure? They take back the fare" : "Pay off: are you sure? They keep the advance";
                     return;
                 }
 
@@ -666,8 +670,8 @@ public partial class PortHud : CanvasLayer
 
         var (food, water) = runner.SupplyForecast();
         var worries = new List<string>();
-        if (port.Hired.Count < rules.MinimumCrew) worries.Add($"Only {port.Hired.Count} of the {rules.MinimumCrew} hands she needs are signed on.");
-        if (Math.Min(food, water) < 25) worries.Add($"The stores last about {Math.Floor(Math.Min(food, water)):0} days for {port.Hired.Count + 1}; the crossing takes about 25.");
+        if (runner.HandsSignedOn < rules.MinimumCrew) worries.Add($"Only {runner.HandsSignedOn} of the {rules.MinimumCrew} hands she needs are signed on.");
+        if (Math.Min(food, water) < 25) worries.Add($"The stores last about {Math.Floor(Math.Min(food, water)):0} days for {runner.HandsSignedOn + 1}; the crossing takes about 25.");
         if (worries.Count == 0)
         {
             SetSailRequested?.Invoke();
@@ -685,10 +689,10 @@ public partial class PortHud : CanvasLayer
         var hours = (rules.Departure.Tick - runner.Campaign.Clock.Tick) / (double)SimulationClock.TicksPerHour;
         var (food, water) = runner.SupplyForecast();
         _objectives.Text =
-            $"Now: {(port.Hired.Count < rules.MinimumCrew ? $"sign on {rules.MinimumCrew - port.Hired.Count} more hands ({port.Hired.Count} of {runner.BerthsAboard} berths taken)" : "stores and any last hands, then sail")}\n" +
+            $"Now: {(runner.HandsSignedOn < rules.MinimumCrew ? $"sign on {rules.MinimumCrew - runner.HandsSignedOn} more hands ({runner.HandsSignedOn} of {runner.BerthsAboard} berths taken)" : "stores and any last hands, then sail")}\n" +
             $"Expedition: sail with the convoy at dawn on day {rules.Departure.Day} — {(hours > 0 ? $"in {Math.Floor(hours):0} hours" : $"it has sailed; {rules.LateFeePerHalfDay} sueldos for every half day late")}\n" +
             "Charter: reach Punta Ceniza, learn what became of the factory, re-establish it and hold it\n\n" +
-            $"Purse: {port.Funds} sueldos\nStores for {port.Hired.Count + 1}: water ~{Math.Floor(water * 0.9):0}–{Math.Ceiling(water * 1.1):0} days, food ~{Math.Floor(food * 0.9):0}–{Math.Ceiling(food * 1.1):0} days";
+            $"Purse: {port.Funds} sueldos\nStores for {runner.HandsSignedOn + 1}: water ~{Math.Floor(water * 0.9):0}–{Math.Ceiling(water * 1.1):0} days, food ~{Math.Floor(food * 0.9):0}–{Math.Ceiling(food * 1.1):0} days";
         if (Expedition.Simulation.Port.ShipPreparation.Of(runner.Campaign, runner.Content) is { } preparation)
         {
             _objectives.Text += $"\n\nThe Garza — {Expedition.Simulation.Port.ShipPreparation.Describe(preparation.Stage)}\n{runner.DescribeStanding()}";

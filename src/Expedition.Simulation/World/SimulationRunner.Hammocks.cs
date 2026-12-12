@@ -63,6 +63,6 @@ public sealed partial class SimulationRunner
     /// </summary>
     public int Crowded =>
         Content.Port is { } rules
-            ? Math.Max(0, (Campaign.Port is { } port ? port.Hired.Count : Campaign.Crew.Count(c => c.Id != Campaign.CaptainId && c.SurvivalState == SurvivalState.Alive)) - rules.Berths)
+            ? Math.Max(0, (Campaign.Port is not null ? HandsSignedOn : Campaign.Crew.Count(c => c.Id != Campaign.CaptainId && !Campaign.Passengers.Contains(c.Id) && c.SurvivalState == SurvivalState.Alive)) - rules.Berths)
             : 0;
 }

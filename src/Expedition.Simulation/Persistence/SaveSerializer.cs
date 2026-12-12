@@ -729,6 +729,7 @@ public static class SaveSerializer
             LastEventTick = campaign.LastEventTick,
             Rationing = campaign.Rationing,
             EmergencyRations = campaign.EmergencyRations,
+            Passengers = campaign.Passengers.Select(id => id.Value).Order().ToList(),
             Households = campaign.Households.Select(h => new HouseholdData
             {
                 Id = h.Id, Adults = h.Adults.Select(a => a.Value).ToList(), Children = h.Children.Select(c => c.Value).ToList(),
@@ -1167,6 +1168,15 @@ public static class SaveSerializer
             data.LastEventTick);
         campaign.Rationing = data.Rationing;
         campaign.EmergencyRations = data.Rationing && data.EmergencyRations;
+        foreach (var passenger in data.Passengers)
+        {
+            if (!campaign.Characters.ContainsKey(new CharacterId(passenger)))
+            {
+                throw new SaveLoadException($"Passenger {passenger} is not in the company.");
+            }
+
+            campaign.AddPassenger(new CharacterId(passenger));
+        }
         foreach (var saved in data.Households)
         {
             if (saved.Adults.Concat(saved.Children).Any(id => !campaign.Characters.ContainsKey(new CharacterId(id))))

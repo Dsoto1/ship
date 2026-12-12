@@ -125,6 +125,9 @@ public sealed partial class SimulationRunner
         // The carpenter's chest, the nets and the seed chest (R7).
         LandShipsChest(camp, wreck);
 
+        // What is left of the passengers' own stores goes into the camp's.
+        LandPassengersStores();
+
         foreach (var known in site.Water.Where(w => w.Known).Select(w => w.Id)
                      .Concat(site.Food.Where(f => f.Known).Select(f => f.Id)).Concat(site.Finds.Where(f => f.Known).Select(f => f.Id)))
         {

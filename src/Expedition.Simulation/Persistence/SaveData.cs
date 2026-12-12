@@ -79,6 +79,9 @@ public sealed record SaveData
     /// <summary>Whether the short rations are emergency rations. Added in format 43.</summary>
     public bool EmergencyRations { get; init; }
 
+    /// <summary>Passengers, by character ID (empty in saves made before them).</summary>
+    public IReadOnlyList<int> Passengers { get; init; } = [];
+
     /// <summary>The households. Added in format 44.</summary>
     public IReadOnlyList<HouseholdData> Households { get; init; } = [];
 

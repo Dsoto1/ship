@@ -20,7 +20,12 @@ food/water supplies to help?"
   each hammock takes 40 (`berthLitres`). `SimulationRunner.HoldRoom` and `LotLitres`; Buy and SlingHammock refuse
   when there is no room; the Cargo drawer shows how full the hold is and greys out what won't fit. Tests:
   `HoldLimitTests`.
-- **Still to come:** passengers (§3).
+- **Passengers (§3):** built (2026-12-12), from people already in La Bocana so no new art was needed: Don Fernán,
+  Father Anselmo, Micer Varzi, Marta, and Paco with Catalina (`seeking.passenger`, `seeking.together`). Up to 4
+  (`mostPassengers`), each taking `berthLitres` of the hold and bringing `passengerDays` (30) of biscuit and water in
+  their own chest (their personal inventory, eaten first). `SimulationRunner.Passengers.cs`; the chronicle's
+  `OwnStoresEaten`; tests `PassengerTests`. Not yet: the share-or-not choice when their stores run out, and the
+  passengers' own troubles (the factor's loyalties, the friar's quarrels).
 
 ## Where things stand
 

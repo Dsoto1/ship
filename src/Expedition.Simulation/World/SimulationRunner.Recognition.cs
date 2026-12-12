@@ -313,7 +313,7 @@ public sealed partial class SimulationRunner
         var hours = Math.Max(0, (rules.Departure.Tick - Campaign.Clock.Tick) / SimulationClock.TicksPerHour);
         return text
             .Replace("{ship}", "the Garza", StringComparison.Ordinal)
-            .Replace("{crew}", port.Hired.Count.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("{crew}", HandsSignedOn.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
             .Replace("{hours}", hours.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 

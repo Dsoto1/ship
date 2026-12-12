@@ -391,8 +391,8 @@ public partial class Main : Node3D
         {
             var name = _runner.Campaign.Characters[id].Name;
             var result = _runner.Offer(id, advance);
-            _conversation.Add(_runner, advance < 0 ? $"Passage for {-advance} sueldos." : $"A berth, for {advance} sueldos in advance.",
-                result.Succeeded ? $"{name} spits in a palm and shakes on it, and goes to stow a sea chest aboard the Garza." : result.Reason, result.Succeeded);
+            _conversation.Add(_runner, _runner.PersonOf(id)?.Seeking?.Passenger == true ? $"Passage, for {Math.Max(0, -advance)} sueldos." : advance < 0 ? $"Passage for {-advance} sueldos." : $"A berth, for {advance} sueldos in advance.",
+                result.Succeeded ? Shaken(id) : result.Reason, result.Succeeded);
             if (result.Succeeded)
             {
                 SignedOn(id, advance);
@@ -417,7 +417,7 @@ public partial class Main : Node3D
         {
             var name = _runner.Campaign.Characters[id].Name;
             var result = _runner.Offer(id, advance);
-            _portHud.Say(result.Succeeded ? $"{name} spits in a palm and shakes on it, and goes to stow a sea chest aboard the Garza." : result.Reason);
+            _portHud.Say(result.Succeeded ? Shaken(id) : result.Reason);
             if (result.Succeeded)
             {
                 SignedOn(id, advance);
@@ -1448,12 +1448,26 @@ public partial class Main : Node3D
         _profiler.Start(_stageShown ?? "view");
     }
 
+    // What is said when someone signs on: a hand stows a sea chest; a passenger's chest goes aboard with their own stores.
+    private string Shaken(CharacterId id)
+    {
+        var name = _runner.Campaign.Characters[id].Name;
+        if (!_runner.IsPassenger(id))
+        {
+            return $"{name} spits in a palm and shakes on it, and goes to stow a sea chest aboard the Garza.";
+        }
+
+        var with = _runner.Campaign.Passengers.Where(p => p != id && _runner.PersonOf(id)?.Seeking?.Together == _runner.Campaign.Characters[p].PersonId)
+            .Select(p => _runner.Campaign.Characters[p].Name).FirstOrDefault();
+        return $"{name} shakes on it{(with is null ? "" : $", and so does {with}")}. A chest goes aboard with {_content.Port!.PassengerDays} days of their own biscuit and water.";
+    }
+
     // Sailing from port plays the departure first (R2e); the departure sails when it ends.
     private void BeginDeparture()
     {
-        if (_content.Port is { } rules && _runner.Campaign.Port is { } port && port.Hired.Count < rules.MinimumCrew)
+        if (_content.Port is { } rules && _runner.Campaign.Port is { } port && _runner.HandsSignedOn < rules.MinimumCrew)
         {
-            _portHud.Say($"The Garza needs at least {rules.MinimumCrew} hands to sail; {port.Hired.Count} are signed on.");
+            _portHud.Say($"The Garza needs at least {rules.MinimumCrew} hands to sail; {_runner.HandsSignedOn} are signed on.");
             return;
         }
 
@@ -2682,6 +2696,7 @@ public partial class Main : Node3D
     private float? _developerYaw;
     private string? _developerBuy;
     private int _developerHire;
+    private string? _developerPassengers;
     private bool _developerSea;
     private Action? _sailNow;
     private int _developerAfter;
@@ -2718,6 +2733,15 @@ public partial class Main : Node3D
                 {
                     _runner.DeveloperHire(hand.Id);
                 }
+            }
+        }
+
+        // --passengers=person.paco,person.marta signs those on as passengers (Paco brings Catalina).
+        foreach (var passenger in (_developerPassengers ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (_runner.CharacterFor(passenger) is { } who)
+            {
+                _runner.DeveloperHire(who.Id);
             }
         }
 
@@ -2991,6 +3015,7 @@ public partial class Main : Node3D
                 case "profile": _developerProfile = true; break;
                 case "shotdelay" when double.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out var wait): _shotDelay = wait; break;
                 case "hire" when int.TryParse(value, out var hands): _developerHire = hands; break;
+                case "passengers": _developerPassengers = value; break;
                 case "sea": _developerSea = true; break;
                 case "after" when int.TryParse(value, out var later): _developerAfter = later; break;
                 case "yaw" when float.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out var yaw): _developerYaw = yaw; break;

@@ -89,7 +89,7 @@ public sealed record ShipPreparation(PreparationStage Stage, IReadOnlyList<Cargo
         var deckLoad = aboard.Select(stack => (stack.Item, Count: Math.Min(stack.Count, onDeck.GetValueOrDefault(stack.Item))));
 
         return new ShipPreparation(StageOf(campaign, rules), Stacks(content, onQuay.Select(p => (p.Key, p.Value))), Stacks(content, aboard),
-            Stacks(content, deckLoad), port.Hired.Count);
+            Stacks(content, deckLoad), port.Hired.Count(id => !campaign.Passengers.Contains(id)));
     }
 
     /// <summary>The stage, from the crew signed on, the lots bought and the hour (PORT_EXPERIENCE §5).</summary>
@@ -100,7 +100,7 @@ public sealed record ShipPreparation(PreparationStage Stage, IReadOnlyList<Cargo
             return PreparationStage.DepartureMorning;
         }
 
-        var hired = port.Hired.Count;
+        var hired = port.Hired.Count(id => !campaign.Passengers.Contains(id));
         var bought = port.Purchases.Count;
         var thresholds = rules.Preparation;
         if (campaign.Clock.Tick >= rules.Departure.Tick - thresholds.DepartureMorningHours * SimulationClock.TicksPerHour)

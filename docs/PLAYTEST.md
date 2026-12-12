@@ -188,6 +188,15 @@ Save with **Cmd + S** and load with **Cmd + L** at any point, or from the menu (
       room: once a lot won't fit, its button greys out ("No room in the hold"), and a hammock takes room from the
       stores. A full crew can still be victualled for the long passage, but not with much else besides
       (`--menu=none --hire=6 --buy=0,1,6,10 --panel=cargo`).
+- [ ] **Passengers who bring their own:** besides the hands, up to four passengers, in places of their own in the
+      hold (each takes 40 litres of it). Don Fernán, Father Anselmo (the colony's priest, who pays nothing), Micer
+      Varzi (the Ligurese factor), Marta the ropemaker, and Paco the carter, who brings his wife Catalina: six
+      people for four places. Father Anselmo points you to Paco and Marta, the chandler to Varzi, Marta to the
+      priest. Each brings 30 days of their own biscuit and water and eats it first; if the passage runs long, they
+      eat the ship's (the Log says when). They stand no watch, the roster says "passenger", and ashore they are
+      settlers, their leftover stores going into the camp's. "Put ashore…" on their card gives back the fare.
+      (`--menu=none --hire=6 --select=person.paco --talk --topics=topic.paco.land,topic.paco.terms`;
+      at sea: `--menu=none --hire=6 --passengers=person.paco,person.marta --sea --seadays=3 --panel=people`.)
 
 ## 0a. Menus and saving
 

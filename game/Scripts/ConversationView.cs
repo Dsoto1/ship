@@ -136,13 +136,14 @@ public partial class ConversationView : Control
         var terms = new VBoxContainer();
         terms.AddThemeConstantOverride("separation", Ui.SpaceS);
         _offerRow.AddChild(terms);
-        terms.AddChild(Ui.SectionHeader("A berth aboard the Garza"));
+        terms.AddChild(Ui.SectionHeader("Terms aboard the Garza"));
         _asks = Ui.Text("", Ui.TextBody, Ui.Ink, 560);
         terms.AddChild(_asks);
         var deal = new HBoxContainer();
         deal.AddThemeConstantOverride("separation", Ui.SpaceM);
         terms.AddChild(deal);
-        var advance = Ui.Text("Advance", Ui.TextBody, Ui.InkSoft);
+        // An advance on wages for a hand; for a passenger, below nought, the fare they pay.
+        var advance = Ui.Text("Sueldos", Ui.TextBody, Ui.InkSoft);
         advance.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         deal.AddChild(advance);
         _offer = new SpinBox { MinValue = -2000, MaxValue = 5000, Step = 50, Suffix = "sueldos", SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -167,7 +168,10 @@ public partial class ConversationView : Control
     private Label _asks = null!;
     private Button _offerButton = null!, _askButton = null!;
 
-    private string OfferText() => _offer.Value < 0 ? $"Take them for {-(int)_offer.Value} sueldos" : $"Offer a berth · {(int)_offer.Value} sueldos";
+    private bool _passenger;
+
+    private string OfferText() => _passenger ? _offer.Value < 0 ? $"Give passage · they pay {-(int)_offer.Value}" : $"Give passage · {(int)_offer.Value} sueldos"
+        : _offer.Value < 0 ? $"Take them for {-(int)_offer.Value} sueldos" : $"Offer a berth · {(int)_offer.Value} sueldos";
 
     public override void _UnhandledInput(InputEvent @event)
     {
@@ -245,8 +249,12 @@ public partial class ConversationView : Control
         _offerRow.Visible = seeking && runner.TermsHeard(id);
         if (_offerRow.Visible && runner.PersonOf(id)?.Seeking is { } wants)
         {
-            _asks.Text = wants.Asks < 0 ? $"They want passage, and offer to pay {-wants.Asks} sueldos." : $"They ask an advance of {wants.Asks} sueldos on their wages.";
+            _asks.Text = wants.Passenger
+                ? $"They want passage{(runner.CompanionOf(id) is { } with ? $" for themselves and {with.Name}" : "")}, with {runner.Content.Port!.PassengerDays} days of their own stores, and offer to pay {Math.Max(0, -wants.Asks)} sueldos. {runner.WhyNoPassage(id) ?? $"A passenger's place takes {runner.Content.Port!.BerthLitres:0} litres of the hold."}"
+                : wants.Asks < 0 ? $"They want passage, and offer to pay {-wants.Asks} sueldos." : $"They ask an advance of {wants.Asks} sueldos on their wages.";
         }
+
+        _passenger = runner.PersonOf(id)?.Seeking?.Passenger == true;
 
         _offerButton.Text = OfferText();
         _askButton.Disabled = _askChoices.Count == 0;

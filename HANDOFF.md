@@ -167,8 +167,8 @@ priority order:
    - **Where the references are:** they're described in `docs/UI_STYLE.md` but were uploads, not
      repo files. Ask the owner to re-share them if you need them.
 4. **Crew management and capacity** (`p-roster`). **Decided 2026-11-01 (`docs/CREW_PROPOSAL.md`: 1a 2a 3a 4b 5a).**
-   Paying off, hammocks (with crowding) and the hold limit (880 litres, `HoldLimitTests`) are built. Passengers who
-   bring their own stores come next. The original notes:
+   Paying off, hammocks (with crowding), the hold limit (880 litres, `HoldLimitTests`) and passengers who bring
+   their own stores (`SimulationRunner.Passengers.cs`, `PassengerTests`) are built. All of CREW_PROPOSAL is in. The original notes:
    - Let the player dismiss crew while recruiting, at some cost (respect or the like). The case: the
      ship is full, but the checklist still wants a navigator.
    - Think about more berths at a resource cost.

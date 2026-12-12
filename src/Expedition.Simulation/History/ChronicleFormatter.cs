@@ -64,7 +64,9 @@ public sealed partial class ChronicleFormatter(CampaignState campaign, GameConte
             ChronicleEntryKind.StoresReported => entry.Get(ChronicleParameters.Reason) ?? "",
             ChronicleEntryKind.PassageBeat => PassageBeat(entry, who),
             ChronicleEntryKind.PassedAstern => $"The {Bare(WeatherName(entry.Get(ChronicleParameters.From)))} passed astern: a dark line on the water, a lash of rain, and then {WeatherName(entry.Get(ChronicleParameters.To))}.",
-            ChronicleEntryKind.CrewPaidOff => $"{who} was paid off, took a sea chest down the gangway, and will not sail with you now.",
+            ChronicleEntryKind.CrewPaidOff => entry.Get(ChronicleParameters.Reason) == "passenger"
+                ? $"{who} took back the fare and went ashore, and will not take passage with you now."
+                : $"{who} was paid off, took a sea chest down the gangway, and will not sail with you now.",
             ChronicleEntryKind.ConvoyWarning => $"The Chamber's notice: the convoy sails at dawn, in {entry.Get(ChronicleParameters.Level)} hours.",
             ChronicleEntryKind.LeadHeard => Lead(entry.Get(ChronicleParameters.To)) is { } lead
                 ? $"Heard of someone worth finding: \"{lead.Text}\" ({lead.Where})"
@@ -75,6 +77,7 @@ public sealed partial class ChronicleFormatter(CampaignState campaign, GameConte
             ChronicleEntryKind.SongSung => $"{who} sang \"{entry.Get(ChronicleParameters.To)}\" in the Three Anchors.",
             ChronicleEntryKind.RoundBought => $"You stood {entry.Get(ChronicleParameters.To)} a round, {entry.Get(ChronicleParameters.Level)} sueldos.",
             ChronicleEntryKind.LateFee => $"The convoy has gone without {Ship()}. Harbour fees and the Company's displeasure: {entry.Get(ChronicleParameters.Level)} sueldos.",
+            ChronicleEntryKind.OwnStoresEaten => $"{who} has eaten the last of the stores they brought aboard. From today they eat from the ship's.",
             ChronicleEntryKind.CrewHired => int.TryParse(entry.Get(ChronicleParameters.Level), out var paid) && paid < 0
                 ? $"{who} signed on, paying {-paid} sueldos for the passage."
                 : $"{who} signed on for an advance of {entry.Get(ChronicleParameters.Level)} sueldos.",

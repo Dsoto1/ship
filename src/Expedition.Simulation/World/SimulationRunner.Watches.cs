@@ -238,7 +238,7 @@ public sealed partial class SimulationRunner
         }
 
         var next = Watch.Starboard;
-        foreach (var hand in Campaign.Crew.Where(c => c.Id != Campaign.CaptainId && c.Membership == Membership.Crew).OrderBy(c => c.Id.Value))
+        foreach (var hand in Campaign.Crew.Where(c => c.Id != Campaign.CaptainId && c.Membership == Membership.Crew && !Campaign.Passengers.Contains(c.Id)).OrderBy(c => c.Id.Value))
         {
             if (Campaign.DutiesOf(hand.Id) is [var first, ..] && first == "task.cook")
             {
