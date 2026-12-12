@@ -116,6 +116,9 @@ public sealed class CampaignState
 
     internal void RemovePassenger(CharacterId id) => _passengers.Remove(id);
 
+    /// <summary>How passengers whose own stores are gone are fed: null or <c>share</c>, <c>short</c>, <c>pay</c>.</summary>
+    public string? PassengerShare { get; internal set; }
+
     /// <summary>True while the crew are on short rations.</summary>
     public bool Rationing { get; internal set; }
 

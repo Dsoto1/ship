@@ -82,6 +82,9 @@ public sealed record SaveData
     /// <summary>Passengers, by character ID (empty in saves made before them).</summary>
     public IReadOnlyList<int> Passengers { get; init; } = [];
 
+    /// <summary>How passengers out of their own stores are fed (null in saves made before it: as the hands).</summary>
+    public string? PassengerShare { get; init; }
+
     /// <summary>The households. Added in format 44.</summary>
     public IReadOnlyList<HouseholdData> Households { get; init; } = [];
 

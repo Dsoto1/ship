@@ -1308,9 +1308,15 @@ public sealed partial class SimulationRunner(CampaignState campaign, GameContent
         // On short rations food and water are served once a day each (water at dawn, food at noon), about
         // half the usual. The stores last longer, but hunger and thirst climb day by day.
         var minuteOfDay = Campaign.Clock.Tick % SimulationClock.TicksPerDay;
-        var mayEat = !Campaign.Rationing ? character.Needs.Hunger >= rules.EatAtHunger
+        // A passenger out of their own stores, on the captain's order of half rations, draws on the ship's the
+        // same way.
+        var foodFromShip = OnShipsStores(character, Content.Foods);
+        var drinkFromShip = OnShipsStores(character, Content.Drinks);
+        var shortFood = Campaign.Rationing || (foodFromShip && Campaign.PassengerShare == "short");
+        var shortDrink = Campaign.Rationing || (drinkFromShip && Campaign.PassengerShare == "short");
+        var mayEat = !shortFood ? character.Needs.Hunger >= rules.EatAtHunger
             : minuteOfDay == RationFoodHour * SimulationClock.TicksPerHour && character.Needs.Hunger > 0 && FoodDay;
-        var mayDrink = !Campaign.Rationing ? character.Needs.Thirst >= rules.DrinkAtThirst
+        var mayDrink = !shortDrink ? character.Needs.Thirst >= rules.DrinkAtThirst
             : minuteOfDay == RationWaterHour * SimulationClock.TicksPerHour && character.Needs.Thirst > 0;
         if (mayEat)
         {
@@ -1328,6 +1334,10 @@ public sealed partial class SimulationRunner(CampaignState campaign, GameContent
                 Ledger(character.Id, TrackedNeed.Hunger, food.Id, character.Needs.Hunger - before);
                 Campaign.FoodShortageRecorded = false;
                 NoteOwnStores(character);
+                if (foodFromShip)
+                {
+                    ChargePassenger(PassengerFoodPrice);
+                }
             }
             else if (!Campaign.FoodShortageRecorded)
             {
@@ -1346,6 +1356,10 @@ public sealed partial class SimulationRunner(CampaignState campaign, GameContent
                 Sicken(character, drink);
                 Ledger(character.Id, TrackedNeed.Thirst, drink.Id, character.Needs.Thirst - before);
                 Campaign.WaterShortageRecorded = false;
+                if (drinkFromShip)
+                {
+                    ChargePassenger(PassengerWaterPrice);
+                }
             }
             else if (!Campaign.WaterShortageRecorded)
             {

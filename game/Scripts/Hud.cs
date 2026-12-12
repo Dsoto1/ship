@@ -2358,7 +2358,12 @@ public partial class Hud : CanvasLayer
             var (food, water) = runner.OwnStores(character.Id);
             _doing.Text += food > 0
                 ? $"\nA passenger: no watch. Their own stores, about {Math.Floor(food):0} days of food and {Math.Floor(water):0} of water."
-                : "\nA passenger: no watch. Their own food is gone; they eat the ship's.";
+                : runner.Campaign.PassengerShare switch
+                {
+                    "short" => "\nA passenger: no watch. Their own food is gone; on your order they draw half rations from the ship's.",
+                    "pay" => "\nA passenger: no watch. Their own food is gone; they pay for what they eat of the ship's.",
+                    _ => "\nA passenger: no watch. Their own food is gone; they eat the ship's, as the hands do.",
+                };
         }
         RefreshLife(runner, character);
         RefreshLearning(runner, character);

@@ -24,8 +24,10 @@ food/water supplies to help?"
   Father Anselmo, Micer Varzi, Marta, and Paco with Catalina (`seeking.passenger`, `seeking.together`). Up to 4
   (`mostPassengers`), each taking `berthLitres` of the hold and bringing `passengerDays` (30) of biscuit and water in
   their own chest (their personal inventory, eaten first). `SimulationRunner.Passengers.cs`; the chronicle's
-  `OwnStoresEaten`; tests `PassengerTests`. Not yet: the share-or-not choice when their stores run out, and the
-  passengers' own troubles (the factor's loyalties, the friar's quarrels).
+  `OwnStoresEaten`; tests `PassengerTests`. Share or not (2026-12-12): `event.morning_passenger_stores`, a morning
+  question once their own food is gone (subject pick `hungry_passenger`, effect `passengerShare`: share, short, pay;
+  `CampaignState.PassengerShare`, saved). Not yet: the passengers' own troubles (the factor's loyalties, the
+  friar's quarrels).
 
 ## Where things stand
 

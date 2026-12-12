@@ -103,5 +103,6 @@
         }
       }
     ]
-  }
+  },
+  {"id": "event.morning_passenger_stores", "title": "The passengers' stores", "text": "{subject} comes aft at the change of the watch. \"{other} has eaten the last of the biscuit they brought aboard, sir. From today it is the ship's stores or nothing. Do the passengers draw the same as the hands?\"", "trigger": {"morning": true, "priority": 2, "once": true, "subject": {"pick": "hungry_passenger"}}, "choices": [{"id": "as_is", "text": "The same as the hands", "success": {"text": "\"Aye, sir.\" At noon {other} draws a full ration with the rest, and thanks you for it at supper."}}, {"id": "short", "text": "Half rations for passengers", "success": {"text": "The order goes round: passengers draw from the ship's stores once a day, and no more. The hands say nothing, and eat. {other} says nothing either, and looks at you.", "effects": [{"passengerShare": "short"}, {"relationship": {"from": "other", "to": "captain", "dimension": "Trust", "amount": -6}}, {"relationship": {"from": "crew", "to": "captain", "dimension": "Respect", "amount": 2}}]}}, {"id": "pay", "text": "They pay for what they eat", "success": {"text": "{other} counts out coin for the first day's biscuit, and the purser writes it in the book. It is fair, and everyone aboard notices that it is fair, {other} most of all.", "effects": [{"passengerShare": "pay"}, {"relationship": {"from": "other", "to": "captain", "dimension": "Affection", "amount": -4}}]}}]}
 ]

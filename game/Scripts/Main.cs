@@ -3439,7 +3439,13 @@ public partial class Main : Node3D
             Callable.From(() => _astrolabe.Open(1.2f)).CallDeferred();
         }
 
-        // --event=event.pascual_aloft: raise that event at once (if whoever it is about sailed).
+        // --event=event.pascual_aloft: raise that event at once (if whoever it is about sailed). The passengers'
+        // stores question needs a passenger out of their own food: theirs is eaten first.
+        if (_forceEvent == "event.morning_passenger_stores")
+        {
+            _runner.DeveloperEmptyOwnStores();
+        }
+
         if (_forceEvent is { } forced && !_runner.DeveloperRaiseEvent(forced).Succeeded)
         {
             GD.PushWarning($"--event: {forced} could not be raised.");

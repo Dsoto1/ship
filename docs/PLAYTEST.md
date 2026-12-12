@@ -197,6 +197,11 @@ Save with **Cmd + S** and load with **Cmd + L** at any point, or from the menu (
       settlers, their leftover stores going into the camp's. "Put ashore…" on their card gives back the fare.
       (`--menu=none --hire=6 --select=person.paco --talk --topics=topic.paco.land,topic.paco.terms`;
       at sea: `--menu=none --hire=6 --passengers=person.paco,person.marta --sea --seadays=3 --panel=people`.)
+- [ ] **Share or not:** the first morning a passenger's own food is gone, the officer asks whether passengers draw
+      the same as the hands (Esc), half rations (once a day, like short rations; the passenger trusts you less,
+      the hands think the better of you), or pay for what they eat (coin into the purse; the passenger likes you
+      less). Asked once a voyage; the passenger's card says which it is
+      (`--menu=none --hire=6 --passengers=person.marta --sea --seadays=2 --event=event.morning_passenger_stores`).
 
 ## 0a. Menus and saving
 

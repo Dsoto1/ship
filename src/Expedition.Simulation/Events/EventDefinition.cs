@@ -233,6 +233,12 @@ public sealed record EventEffect
     /// <summary>Put the crew on short rations (true) or back on full (false).</summary>
     public bool? Rationing { get; init; }
 
+    /// <summary>
+    /// How passengers whose own stores are gone are fed from the ship's: <c>share</c> (as the hands), <c>short</c>
+    /// (once a day, like short rations) or <c>pay</c> (they pay for each ration); or null for no change.
+    /// </summary>
+    public string? PassengerShare { get; init; }
+
     /// <summary>A change to what <see cref="Who"/> hold against the voyage.</summary>
     public GrievanceEffect? Grievance { get; init; }
 

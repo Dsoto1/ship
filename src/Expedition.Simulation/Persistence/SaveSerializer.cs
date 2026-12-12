@@ -730,6 +730,7 @@ public static class SaveSerializer
             Rationing = campaign.Rationing,
             EmergencyRations = campaign.EmergencyRations,
             Passengers = campaign.Passengers.Select(id => id.Value).Order().ToList(),
+            PassengerShare = campaign.PassengerShare,
             Households = campaign.Households.Select(h => new HouseholdData
             {
                 Id = h.Id, Adults = h.Adults.Select(a => a.Value).ToList(), Children = h.Children.Select(c => c.Value).ToList(),
@@ -1177,6 +1178,13 @@ public static class SaveSerializer
 
             campaign.AddPassenger(new CharacterId(passenger));
         }
+
+        if (data.PassengerShare is not (null or "share" or "short" or "pay"))
+        {
+            throw new SaveLoadException($"Unknown passenger share '{data.PassengerShare}'.");
+        }
+
+        campaign.PassengerShare = data.PassengerShare;
         foreach (var saved in data.Households)
         {
             if (saved.Adults.Concat(saved.Children).Any(id => !campaign.Characters.ContainsKey(new CharacterId(id))))

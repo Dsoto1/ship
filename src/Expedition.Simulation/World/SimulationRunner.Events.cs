@@ -118,6 +118,8 @@ public sealed partial class SimulationRunner
                         .OrderByDescending(c => c.Needs.Stress).ThenBy(c => c.Id).FirstOrDefault(),
                     "sickest" => SickAboard().Where(c => c.Id != officer && c.Id != Campaign.CaptainId)
                         .OrderBy(c => c.Health.Value).ThenBy(c => c.Id).FirstOrDefault(),
+                    "hungry_passenger" => pool.Where(c => c.SurvivalState == SurvivalState.Alive && OnShipsStores(c, Content.Foods))
+                        .OrderBy(c => c.Id).FirstOrDefault(),
                     _ => null,
                 };
                 if (picked is null)
@@ -414,6 +416,11 @@ public sealed partial class SimulationRunner
         if (effect.Rationing is { } rationing)
         {
             SetRationing(rationing);
+        }
+
+        if (effect.PassengerShare is { } share)
+        {
+            Campaign.PassengerShare = share;
         }
 
         if (effect.Cleanliness != 0)

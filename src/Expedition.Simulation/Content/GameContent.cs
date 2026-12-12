@@ -526,11 +526,11 @@ public sealed class GameContent
         }
 
         if (definition.Trigger.Morning
-                ? definition.Trigger.Subject is { Pick: not ("weariest" or "sickest" or "unhappiest") }
+                ? definition.Trigger.Subject is { Pick: not ("weariest" or "sickest" or "unhappiest" or "hungry_passenger") }
                 : definition.Trigger.Subject is { Pick: not ("crew" or "anyone" or "stressed" or "feud") })
         {
             errors.Add(definition.Trigger.Morning
-                ? $"{where}: a morning question's subject pick must be weariest, sickest or unhappiest (the officer asks)."
+                ? $"{where}: a morning question's subject pick must be weariest, sickest, unhappiest or hungry_passenger (the officer asks)."
                 : $"{where}: subject pick must be crew, anyone, stressed or feud.");
         }
 
@@ -577,6 +577,11 @@ public sealed class GameContent
                 if (effect.Condition is { } condition && !Conditions.ContainsKey(condition))
                 {
                     errors.Add($"{at}: unknown condition '{condition}'.");
+                }
+
+                if (effect.PassengerShare is not (null or "share" or "short" or "pay"))
+                {
+                    errors.Add($"{at}: passengerShare must be share, short or pay.");
                 }
 
                 if (effect.Order is { } order && !Tasks.ContainsKey(order))

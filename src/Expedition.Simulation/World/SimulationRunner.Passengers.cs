@@ -135,6 +135,36 @@ public sealed partial class SimulationRunner
         return back;
     }
 
+    /// <summary>What a passenger pays into the purse for a ration of the ship's food, or of its water, when they pay.</summary>
+    public const int PassengerFoodPrice = 3, PassengerWaterPrice = 1;
+
+    // A passenger at sea with none of their own left of these (food or drink): they draw on the ship's.
+    private bool OnShipsStores(Character character, IReadOnlyList<ItemDefinition> kinds) =>
+        Campaign.Passengers.Contains(character.Id) && Campaign.Camp is null
+        && !kinds.Any(k => Campaign.Inventories[character.InventoryId].Count(k.Id) > 0);
+
+    // A passenger fed from the ship's pays for it, if that was the captain's order.
+    private void ChargePassenger(int price)
+    {
+        if (Campaign.PassengerShare == "pay" && Campaign.Voyage is { } voyage)
+        {
+            voyage.Funds += price;
+        }
+    }
+
+    /// <summary>Developer tool for screenshots and testing: empties every passenger's own food. Never called by the game itself.</summary>
+    public void DeveloperEmptyOwnStores()
+    {
+        foreach (var id in Campaign.Passengers)
+        {
+            var chest = Campaign.Inventories[InventoryId.ForCharacter(id)];
+            foreach (var food in Content.Foods)
+            {
+                chest.TryRemove(food.Id, chest.Count(food.Id));
+            }
+        }
+    }
+
     // Once a passenger's own food is gone, they eat the ship's: noted once.
     private void NoteOwnStores(Character character)
     {

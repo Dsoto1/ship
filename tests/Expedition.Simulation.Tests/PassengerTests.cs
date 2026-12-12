@@ -140,4 +140,82 @@ public sealed class PassengerTests
 
         Assert.Contains(Id(runner, "person.ulloa"), loaded.Passengers);
     }
+
+    // Sails with four hands and Marta, her own food gone; runs the days, answering anything else with its first
+    // choice, until the officer asks about the passengers' stores.
+    private static (SimulationRunner Runner, CharacterId Marta) OutOfHerOwn()
+    {
+        var runner = Port();
+        Hire(runner, Hands);
+        Hire(runner, "person.marta");
+        var marta = runner.Campaign.Characters[Id(runner, "person.marta")];
+        Assert.True(ExpeditionScenario.SetSail(runner).Succeeded);
+        var chest = runner.Campaign.Inventories[marta.InventoryId];
+        chest.TryRemove(SimulationRunner.PassengerFood, chest.Count(SimulationRunner.PassengerFood));
+        for (var hour = 0; hour < 5 * 24; hour++)
+        {
+            runner.Advance(60);
+            if (runner.Campaign.PendingEvent is { } pending)
+            {
+                if (pending.DefinitionId == "event.morning_passenger_stores")
+                {
+                    Assert.Equal(marta.Id, pending.Other);
+                    return (runner, marta.Id);
+                }
+
+                Assert.True(runner.ResolveEvent(runner.OfferedChoices().First(o => o.Available).Choice.Id).Result.Succeeded);
+            }
+        }
+
+        Assert.Fail("The officer never asked about the passengers' stores.");
+        return default;
+    }
+
+    [Fact]
+    public void WhenAPassengersOwnFoodIsGoneTheOfficerAsks()
+    {
+        var (runner, _) = OutOfHerOwn();
+
+        Assert.Equal(["as_is", "short", "pay"], runner.OfferedChoices().Select(o => o.Choice.Id));
+        Assert.True(runner.ResolveEvent("as_is").Result.Succeeded);
+        Assert.Null(runner.Campaign.PassengerShare);
+    }
+
+    [Fact]
+    public void OnHalfRationsAPassengerDrawsOnceADay()
+    {
+        var (runner, marta) = OutOfHerOwn();
+        Assert.True(runner.ResolveEvent("short").Result.Succeeded);
+        var hands = runner.Campaign.Characters[Id(runner, "person.tome")];
+
+        runner.Advance((int)(3 * SimulationClock.TicksPerDay));
+
+        var meals = runner.Campaign.Characters[marta];
+        Assert.Equal("short", runner.Campaign.PassengerShare);
+        // Fed once a day, she is hungrier than a hand fed whenever hungry.
+        Assert.True(meals.Needs.Hunger > hands.Needs.Hunger, $"{meals.Needs.Hunger} vs {hands.Needs.Hunger}");
+    }
+
+    [Fact]
+    public void APassengerWhoPaysPutsCoinInThePurse()
+    {
+        var (runner, _) = OutOfHerOwn();
+        Assert.True(runner.ResolveEvent("pay").Result.Succeeded);
+        var purse = runner.Campaign.Voyage!.Funds;
+
+        runner.Advance((int)(2 * SimulationClock.TicksPerDay));
+
+        Assert.True(runner.Campaign.Voyage!.Funds >= purse + SimulationRunner.PassengerFoodPrice);
+    }
+
+    [Fact]
+    public void ThePassengersShareIsKeptInTheSave()
+    {
+        var (runner, _) = OutOfHerOwn();
+        Assert.True(runner.ResolveEvent("short").Result.Succeeded);
+
+        var loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(runner.Campaign), Shipped);
+
+        Assert.Equal("short", loaded.PassengerShare);
+    }
 }
