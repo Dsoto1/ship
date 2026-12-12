@@ -41,6 +41,7 @@ public partial class PortHud : CanvasLayer
     private Button _demonstrateButton = null!;
     private Label _pending = null!;
     private PanelContainer _dialogue = null!;
+    private Label _holdLine = null!;
     private Label _dialogueText = null!;
     private VBoxContainer _lots = null!;
     private readonly List<Button> _lotButtons = [];
@@ -815,13 +816,23 @@ public partial class PortHud : CanvasLayer
             look.TooltipText = judged ? "You have looked at everything they sell." : why ?? "Turn the goods over, taste, smell, tap the casks. A sharp eye sees more (perception).";
         }
 
+        // How full the hold is (CREW_PROPOSAL §4): what is bought must be stowed.
+        var room = runner.HoldRoom();
+        var free = room is { } r ? r.Total - r.Used : double.MaxValue;
+        _holdLine.Text = room is { } hold
+            ? $"{Ui.IconOf(hold.Used / hold.Total >= 0.9 ? Severity.Attention : Severity.Information)} The hold is {hold.Used / hold.Total:P0} full. Water, timber, tools and seed all want the same room."
+            : "";
+        _holdLine.Visible = room is not null;
+
         var slung = port.Hammocks;
         _hammockLine.Text = slung == 0
             ? $"The Garza has berths for {rules.Berths}. Hammocks in the hold make room for more, but a crowded ship breeds fever and flux, and short tempers in a storm."
             : $"{slung} of {rules.MostHammocks} hammocks slung: berths for {runner.BerthsAboard}. More than {rules.Berths} aboard is crowded: fever and flux come easier, and tempers fray in a storm.";
         _hammock.Text = slung >= rules.MostHammocks ? "The hold will take no more hammocks" : $"Sling a hammock in the hold — {rules.HammockPrice} sueldos, one more berth";
-        _hammock.Disabled = slung >= rules.MostHammocks || port.Funds < rules.HammockPrice;
-        _hammock.TooltipText = port.Funds < rules.HammockPrice ? $"Only {port.Funds} sueldos left in the purse." : "Hammock, hooks and battens, and a carpenter's morning.";
+        _hammock.Disabled = slung >= rules.MostHammocks || port.Funds < rules.HammockPrice || free < rules.BerthLitres;
+        _hammock.TooltipText = port.Funds < rules.HammockPrice ? $"Only {port.Funds} sueldos left in the purse."
+            : free < rules.BerthLitres ? "The hold is too full to sling another hammock."
+            : $"Hammock, hooks and battens, and a carpenter's morning. It takes {rules.BerthLitres / (room?.Total ?? rules.HoldLitres):P0} of the hold from the stores.";
 
         for (var lot = 0; lot < rules.Goods.Count; lot++)
         {
@@ -842,10 +853,14 @@ public partial class PortHud : CanvasLayer
             var trend = runner.PriceFactor(lot) switch { >= 1.03 => " ▲", <= 0.97 => " ▼", _ => "" };
             var seller = rules.SellerOf(goods);
             var credit = OnCredit && seller is not null && runner.CreditLeft(seller) >= price;
-            button.Text = $"{goods.Quantity} {item.Name.ToLowerInvariant()} — {price} sueldos{trend}{(days > 0 ? $", +{days:0.#} days" : "")}   ({left} left){verdict}";
-            button.Disabled = left <= 0 || (!credit && port.Funds < price);
+            var litres = runner.LotLitres(lot);
+            var share = room is { } whole && whole.Total > 0 ? $", {Math.Max(1, Math.Round(litres / whole.Total * 100)):0}% of the hold" : "";
+            var fits = litres <= free + 1e-9;
+            button.Text = $"{goods.Quantity} {item.Name.ToLowerInvariant()} — {price} sueldos{trend}{(days > 0 ? $", +{days:0.#} days" : "")}{share}   ({left} left){verdict}";
+            button.Disabled = left <= 0 || (!credit && port.Funds < price) || !fits;
             button.Modulate = port.Inspected.GetValueOrDefault(lot) == "poor" ? Ui.Of(Severity.Attention) : Colors.White;
             button.TooltipText = left <= 0 ? "Sold out: others bought the last of it."
+                : !fits ? "No room in the hold for this: stow less of something else."
                 : port.Funds < goods.Price ? $"Only {port.Funds} sueldos left in the purse."
                 : port.Inspected.TryGetValue(lot, out var seen) && seen != "unsure" ? $"You looked: {goods.Looks}"
                 : $"Carried aboard over the next hours. About {goods.SoldPerDay} of these sell to other ships each day. You have not judged it: look closely, or ask around.";
@@ -867,6 +882,8 @@ public partial class PortHud : CanvasLayer
 
         // Room for more hands (CREW_PROPOSAL §2): the chandler slings hammocks in the hold.
         _lots.AddChild(Ui.Text("Room in the hold", Ui.TextBody, Ui.Brass, 0));
+        _holdLine = Ui.Text("", Ui.TextMeta, Ui.Ink, 370);
+        _lots.AddChild(_holdLine);
         _hammockLine = Ui.Text("", Ui.TextMeta, Ui.InkSoft, 370);
         _lots.AddChild(_hammockLine);
         _hammock = Ui.Button("", "", () => HammockRequested?.Invoke());

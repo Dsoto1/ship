@@ -15,6 +15,10 @@
  "gangway": "spot.gangway",
  "funds": 7000,
  "berths": 7,
+ // Room in the hold, in litres of stowage: the stores she starts with (about 280) and all that is bought must fit.
+ // A hammock slung for an extra hand takes berthLitres of it.
+ "holdLitres": 700,
+ "berthLitres": 40,
  "minimumCrew": 4,
  "departure": {"day": 5,
   "hour": 6

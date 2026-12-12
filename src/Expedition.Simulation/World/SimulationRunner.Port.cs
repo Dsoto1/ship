@@ -678,6 +678,14 @@ public sealed partial class SimulationRunner
         Campaign.Record(ChronicleEntryKind.CrewHired, [new(ChronicleParameters.Level, advance.ToString(CultureInfo.InvariantCulture))], id);
     }
 
+    /// <summary>The hold's room in litres of stowage, used and in all, or null if it has no limit.</summary>
+    public (double Used, double Total)? HoldRoom() =>
+        Campaign.SharedStore.Capacity.MaxVolumeLitres is { } total ? (Campaign.SharedStore.TotalVolumeLitres(Content.Items), total) : null;
+
+    /// <summary>The litres of stowage a lot of the chandler's takes.</summary>
+    public double LotLitres(int lot) =>
+        Content.Port is { } rules && lot >= 0 && lot < rules.Goods.Count ? Content.Items[rules.Goods[lot].Item].VolumeLitres * rules.Goods[lot].Quantity : 0;
+
     /// <summary>Buys a lot at today's price, if there is stock and money, or on credit with a seller who gives it.</summary>
     public CommandResult Buy(int lot, bool onCredit = false)
     {
@@ -709,6 +717,11 @@ public sealed partial class SimulationRunner
         if (!onCredit && port.Funds < price)
         {
             return CommandResult.Rejected($"That costs {price} sueldos and only {port.Funds} are left.");
+        }
+
+        if (HoldRoom() is { } room && Content.Items[goods.Item].VolumeLitres * goods.Quantity > room.Total - room.Used + 1e-9)
+        {
+            return CommandResult.Rejected($"No room in the hold for {ItemName(goods.Item).ToLowerInvariant()}: it is {room.Used / room.Total:P0} full. Stow less of something else.");
         }
 
         var stowed = Campaign.SharedStore.TryAdd(goods.Item, goods.Quantity, Content.Items);

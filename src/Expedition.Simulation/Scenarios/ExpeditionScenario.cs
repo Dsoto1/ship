@@ -35,7 +35,7 @@ public static class ExpeditionScenario
         var runner = new SimulationRunner(campaign, content);
         Require(campaign.TryTransitionTo(CampaignPhase.PortPreparation, "accepted the Ledra–Varzi Company's charter"));
 
-        campaign.CreateInventory(TestDeckScenario.HoldId, "Ship's hold", new InventoryCapacity { MaxWeightKg = 2000, MaxVolumeLitres = 3000 });
+        campaign.CreateInventory(TestDeckScenario.HoldId, "Ship's hold", new InventoryCapacity { MaxWeightKg = 2000, MaxVolumeLitres = port.HoldLitres });
         Require(campaign.SetSharedStore(TestDeckScenario.HoldId));
         foreach (var (item, quantity) in CompanyStores)
         {

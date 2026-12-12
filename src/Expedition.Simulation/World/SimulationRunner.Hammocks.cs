@@ -39,8 +39,20 @@ public sealed partial class SimulationRunner
             return CommandResult.Rejected($"A hammock and the carpentry cost {rules.HammockPrice} sueldos; {port.Funds} are left in the purse.");
         }
 
+        var hold = Campaign.SharedStore;
+        if (hold.Capacity.MaxVolumeLitres is { } room && room - hold.TotalVolumeLitres(Content.Items) < rules.BerthLitres)
+        {
+            return CommandResult.Rejected("The hold is too full to sling another hammock: stow less first.");
+        }
+
         port.Funds -= rules.HammockPrice;
         port.Hammocks++;
+        if (hold.Capacity.MaxVolumeLitres is { } total)
+        {
+            // The hammock takes its room from the stores'.
+            hold.Capacity = hold.Capacity with { MaxVolumeLitres = total - rules.BerthLitres };
+        }
+
         Campaign.Record(ChronicleEntryKind.HammockSlung, [new(ChronicleParameters.Level, BerthsAboard.ToString(CultureInfo.InvariantCulture))]);
         return CommandResult.Ok();
     }
