@@ -183,6 +183,11 @@ Save with **Cmd + S** and load with **Cmd + L** at any point, or from the menu (
       (`--island=island.aguada,anchor`); next morning an unhappy hand may ask leave to stay there. Sail past one
       and the crew talk of it at supper. III, The coast: weed, land birds, the water's colour, the smell of land in
       the night, each seen by Velho or Ximena if they sailed.
+- [ ] **The hold has a limit:** in Cargo, "Room in the hold" says how full it is (880 litres in all), and each
+      lot says what share of the hold it takes. Water, food, timber, tools, seed and hammocks all want the same
+      room: once a lot won't fit, its button greys out ("No room in the hold"), and a hammock takes room from the
+      stores. A full crew can still be victualled for the long passage, but not with much else besides
+      (`--menu=none --hire=6 --buy=0,1,6,10 --panel=cargo`).
 
 ## 0a. Menus and saving
 

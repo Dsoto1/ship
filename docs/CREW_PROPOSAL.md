@@ -16,7 +16,11 @@ food/water supplies to help?"
     per extra hand in a storm.
   - **Shown:** the crew chip in the top bar turns amber when crowded, and readiness says so.
   - **Saved:** the count is kept in the save (old saves load with none). Tests: `HammockTests`.
-- **Still to come:** passengers (§3). The hold limit (§4) comes later.
+- **The hold limit (§4b):** built (2026-12-12). The hold holds 880 litres (`holdLitres` in `data/port/bocana.json`);
+  each hammock takes 40 (`berthLitres`). `SimulationRunner.HoldRoom` and `LotLitres`; Buy and SlingHammock refuse
+  when there is no room; the Cargo drawer shows how full the hold is and greys out what won't fit. Tests:
+  `HoldLimitTests`.
+- **Still to come:** passengers (§3).
 
 ## Where things stand
 
