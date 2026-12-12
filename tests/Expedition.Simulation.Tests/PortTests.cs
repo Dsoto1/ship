@@ -321,16 +321,23 @@ public class PortTests
     {
         // The chandler's stock, bought on the first morning, must be able to carry every berth filled
         // through the slow end of the passage: the limit should be the purse and the days, not the shop.
+        // With the hold limited (CREW_PROPOSAL §4), victuals bought as needed must still fit: the shorter of food
+        // and water topped up first, a lot at a time, until neither more food nor more water can be had.
         var runner = Port();
         var rules = runner.Content.Port!;
         var aboard = rules.Berths + 1;
-        for (var lot = 0; lot < rules.Goods.Count; lot++)
+        runner.Campaign.Port!.Funds = 100_000;
+        var lots = Enumerable.Range(0, rules.Goods.Count).Where(l => runner.DaysOf(rules.Goods[l].Item, 1, aboard) > 0).ToList();
+        while (true)
         {
-            if (runner.DaysOf(rules.Goods[lot].Item, 1, aboard) > 0)
+            var (foodNow, waterNow) = runner.SupplyForecast(aboard);
+            var wantWater = waterNow <= foodNow;
+            var bought = lots.Where(l => runner.Content.Items[rules.Goods[l].Item].ThirstRelief > 0 == wantWater)
+                .Any(l => runner.Buy(l).Succeeded)
+                || lots.Any(l => runner.Buy(l).Succeeded);
+            if (!bought || Math.Min(foodNow, waterNow) > ExpeditionScenario.PassageDays.High + 5)
             {
-                while (runner.Buy(lot).Succeeded)
-                {
-                }
+                break;
             }
         }
 

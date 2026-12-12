@@ -13,27 +13,32 @@ public class HoldLimitTests
 
     private static SimulationRunner Port() => ExpeditionScenario.Create(Shipped, CampaignState.DefaultSeed);
 
-    // Buys the lot until the chandler or the hold refuses; returns how many and the refusal.
-    private static (int Bought, string Reason) BuyUntilRefused(SimulationRunner runner, int lot)
+    // Water lots, both chandlers', until the hold refuses one; returns the refusal.
+    private static string BuyUntilRefused(SimulationRunner runner)
     {
         runner.Campaign.Port!.Funds = 100_000;
-        for (var bought = 0; ; bought++)
+        foreach (var lot in new[] { WaterLot, 22, 23 })
         {
-            if (runner.Buy(lot) is { Succeeded: false } refused)
+            while (runner.Buy(lot) is var result && result.Succeeded)
             {
-                return (bought, refused.Reason);
+            }
+
+            if (runner.Buy(lot) is { Succeeded: false } refused && refused.Reason.Contains("No room", StringComparison.Ordinal))
+            {
+                return refused.Reason;
             }
         }
+
+        return "";
     }
 
     [Fact]
-    public void TheHoldFillsBeforeTheChandlerRunsOut()
+    public void TheHoldFillsBeforeTheChandlersRunOut()
     {
         var runner = Port();
-        var (bought, reason) = BuyUntilRefused(runner, WaterLot);
+        var reason = BuyUntilRefused(runner);
 
-        Assert.InRange(bought, 10, Shipped.Port!.Goods[WaterLot].Stock - 1);
-        Assert.Contains("No room in the hold", reason);
+        Assert.StartsWith("No room in the hold", reason);
         var room = runner.HoldRoom()!.Value;
         Assert.True(room.Total - room.Used < runner.LotLitres(WaterLot));
     }
@@ -53,7 +58,7 @@ public class HoldLimitTests
     public void AFullHoldTakesNoHammock()
     {
         var runner = Port();
-        BuyUntilRefused(runner, WaterLot);
+        BuyUntilRefused(runner);
         while (runner.HoldRoom() is { } room && room.Total - room.Used >= Shipped.Port!.BerthLitres)
         {
             Assert.True(runner.Buy(1).Succeeded);

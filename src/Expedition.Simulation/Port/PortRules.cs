@@ -33,7 +33,7 @@ public sealed record PortRules
     /// The room in the hold, in litres of stowage (CREW_PROPOSAL §4): the stores she starts with and all that is
     /// bought must fit, so water, timber, tools and seed compete for it.
     /// </summary>
-    public double HoldLitres { get; init; } = 700;
+    public double HoldLitres { get; init; } = 880;
 
     /// <summary>The room in the hold a slung hammock takes from the stores.</summary>
     public double BerthLitres { get; init; } = 40;
