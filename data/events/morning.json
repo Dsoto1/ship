@@ -72,7 +72,7 @@
     "id": "event.morning_fair",
     "title": "A fair morning",
     "text": "{subject} comes aft. \"Fair weather, sir, and a dry deck. Will you have the hold aired and below scrubbed out while it holds, or every hand at the sails?\"",
-    "trigger": { "morning": true, "weather": ["weather.calm", "weather.fair"], "cleanlinessBelow": 90, "cooldownDays": 2 },
+    "trigger": { "morning": true, "weather": ["weather.calm", "weather.fair"], "cleanlinessBelow": 90, "cooldownDays": 3 },
     "choices": [
       { "id": "as_is", "text": "Carry on as we are", "success": { "text": "\"Aye, sir.\"" } },
       {

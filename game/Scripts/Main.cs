@@ -273,7 +273,7 @@ public partial class Main : Node3D
             {
                 // A morning question is answered and done: the reply is a line, and the day goes on.
                 _morningAsked = false;
-                _stage.Clear();
+                ClearStage();
                 _hud.HideEvent();
                 _hud.Toast(resolution.Text);
                 CarryOn();
@@ -284,7 +284,7 @@ public partial class Main : Node3D
         };
         _hud.EventClosed += () =>
         {
-            _stage.Clear();
+            ClearStage();
             _hud.HideEvent();
             CarryOn();
         };
@@ -913,8 +913,21 @@ public partial class Main : Node3D
                                 && placement.LocationId != _runner.Content.Port?.Location;
                 if (aloftHand)
                 {
+                    // Up the ratlines from where they stood, over a few seconds, rather than there at once.
                     var above = _runner.Campaign.ActiveTasks.Count(t => t.Key.Value < id.Value && t.Value.DefinitionId == definition!.Id);
-                    standAt = _deck.InMainShrouds(3f + 1.1f * Math.Min(above, 3));
+                    var top = _deck.InMainShrouds(3f + 1.1f * Math.Min(above, 3));
+                    if (!_climbing.TryGetValue(id, out var climb))
+                    {
+                        climb = (figure.Position, _elapsed);
+                        _climbing[id] = climb;
+                    }
+
+                    var up = Mathf.Clamp((float)((_elapsed - climb.Since) / ClimbSeconds), 0, 1);
+                    standAt = climb.From.Lerp(top, up * up * (3 - 2 * up));
+                }
+                else
+                {
+                    _climbing.Remove(id);
                 }
 
                 var pose = staged ? (stageWalking ? Pose.Walking : part.Pose)
@@ -1654,9 +1667,25 @@ public partial class Main : Node3D
     private bool _morningAsked;
     private const float StageWalkSeconds = 1.8f;
 
-    private bool StageEvent(Expedition.Simulation.Events.EventDefinition definition, Expedition.Simulation.Events.PendingEvent pending)
+    private float? _stageZoomFrom;
+
+    // Hands going aloft: where each started up the shrouds from, and when (VOYAGE_PROPOSAL §3).
+    private readonly Dictionary<CharacterId, (Vector3 From, double Since)> _climbing = [];
+    private const float ClimbSeconds = 3f;
+
+    private void ClearStage()
     {
         _stage.Clear();
+        if (_stageZoomFrom is { } size)
+        {
+            _camera.Size = size;
+            _stageZoomFrom = null;
+        }
+    }
+
+    private bool StageEvent(Expedition.Simulation.Events.EventDefinition definition, Expedition.Simulation.Events.PendingEvent pending)
+    {
+        ClearStage();
         if (definition.Stage == "card" || _runner.Campaign.Camp is not null || _runner.Campaign.Voyage is null
             || pending.Subject is not { } subject || !_figures.TryGetValue(subject, out var subjectFigure)
             || _runner.Campaign.CaptainId is not { } captainId || !_figures.TryGetValue(captainId, out var captainFigure))
@@ -1691,6 +1720,9 @@ public partial class Main : Node3D
                 // In the foam astern, off the quarter: there at once, as the sea took them.
                 var sea = new Vector3(_deck.CentreX + _deck.HalfBeam + 1.2f, SeaAndSky.WaterLevel - 1.25f, _deck.Length.Stern - 0.5f);
                 _stage[subject] = (sea, sea, Pose.Waving, true, new Vector2(0, -1));
+                // Close in on the head in the foam; the view goes back when it is over.
+                _stageZoomFrom = _camera.Size;
+                _camera.Size = Mathf.Min(_camera.Size, 9f);
                 break;
             case "lying":
                 _stage[subject] = (from, from, Pose.Lying, false, null);
