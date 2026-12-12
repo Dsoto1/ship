@@ -218,4 +218,40 @@ public sealed class PassengerTests
 
         Assert.Equal("short", loaded.PassengerShare);
     }
+
+    [Theory]
+    [InlineData("event.varzi_ledger", "person.varzi")]
+    [InlineData("event.anselmo_sunday", "person.anselmo")]
+    [InlineData("event.anselmo_rebuke", "person.anselmo")]
+    [InlineData("event.ulloa_orders", "person.ulloa")]
+    [InlineData("event.catalina_water", "person.paco")]
+    [InlineData("event.marta_splice", "person.marta")]
+    public void EachPassengersTroubleIsAboutThemAndEveryChoiceWorks(string eventId, string passenger)
+    {
+        foreach (var choice in Shipped.Events[eventId].Choices)
+        {
+            var runner = Port();
+            Hire(runner, Hands);
+            Hire(runner, passenger);
+            runner.Campaign.Port!.Funds = 100_000;
+            for (var i = 0; i < 4; i++)
+            {
+                Assert.True(runner.Buy(0).Succeeded);
+            }
+
+            Assert.True(ExpeditionScenario.SetSail(runner).Succeeded);
+            Assert.True(runner.DeveloperRaiseEvent(eventId).Succeeded, eventId);
+            var subject = runner.Campaign.Characters[runner.Campaign.PendingEvent!.Subject!.Value];
+            Assert.True(runner.IsPassenger(subject.Id));
+            Assert.Equal(Shipped.Events[eventId].Trigger.Subject!.Person, subject.PersonId);
+
+            Assert.True(runner.ResolveEvent(choice.Id).Result.Succeeded, choice.Id);
+        }
+    }
+
+    [Fact]
+    public void ThePassengersTroublesHaveDiceOfTheirOwn() =>
+        Assert.All(Shipped.Events.Values.Where(e => e.Trigger.Subject?.Person is { } person
+                && Shipped.Port!.People.Any(p => (p.Id == person && p.Seeking?.Passenger == true) || p.Seeking?.Together == person)),
+            e => Assert.True(e.Trigger.OwnDice, e.Id));
 }

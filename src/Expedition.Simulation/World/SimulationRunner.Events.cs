@@ -40,8 +40,8 @@ public sealed partial class SimulationRunner
                 }
 
                 // Roll for every event every hour, eligible or not, so one event's conditions never change
-                // the dice another event sees.
-                var roll = Campaign.Randomness.Events.NextDouble();
+                // the dice another event sees. Events with dice of their own leave the shared stream alone.
+                var roll = definition.Trigger.OwnDice ? OwnRoll(definition.Id) : Campaign.Randomness.Events.NextDouble();
                 if (roll >= definition.Trigger.ChancePerDay / 24 || !Holds(definition, ship, day, water))
                 {
                     continue;
@@ -67,6 +67,18 @@ public sealed partial class SimulationRunner
         }
     }
 
+    // An event's own dice for this hour: from the seed, the hour and a stable hash of its ID.
+    private double OwnRoll(string id)
+    {
+        var hash = 14695981039346656037UL;
+        foreach (var c in id)
+        {
+            hash = (hash ^ c) * 1099511628211UL;
+        }
+
+        return new SimulationRandom(Campaign.Seed ^ (ulong)Campaign.Clock.Tick ^ hash, 0x9e3779b97f4a7c15UL).NextDouble();
+    }
+
     private bool Holds(EventDefinition definition, VoyageState ship, long day, double water)
     {
         var trigger = definition.Trigger;
@@ -83,6 +95,7 @@ public sealed partial class SimulationRunner
                && (trigger.CleanlinessAbove is not { } clean || Campaign.Life.Cleanliness > clean)
                && (trigger.AtAnchor is not { } anchor || anchor == (AnchoredAt is not null))
                && (trigger.SickAtLeast is not { } sick || SickAboard().Count >= sick)
+               && (trigger.Sunday is not { } sunday || sunday == Sunday)
                && (history is null || (!trigger.Once
                    && Campaign.Clock.Tick - history.LastTick >= trigger.CooldownDays * SimulationClock.TicksPerDay));
     }

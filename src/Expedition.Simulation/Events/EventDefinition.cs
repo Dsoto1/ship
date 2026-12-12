@@ -93,8 +93,17 @@ public sealed record EventTrigger
     /// <summary>Only while the crew are on short rations, or only while they are not.</summary>
     public bool? Rationing { get; init; }
 
+    /// <summary>Only on a Sunday (true), or only not (false).</summary>
+    public bool? Sunday { get; init; }
+
     /// <summary>At most once per voyage.</summary>
     public bool Once { get; init; }
+
+    /// <summary>
+    /// Rolled on dice of its own, from the seed, the hour and the event's ID, not the shared events stream: so
+    /// adding such an event leaves every other event's dice as they were.
+    /// </summary>
+    public bool OwnDice { get; init; }
 
     /// <summary>Days before it can happen again.</summary>
     public double CooldownDays { get; init; } = 4;

@@ -26,8 +26,9 @@ food/water supplies to help?"
   their own chest (their personal inventory, eaten first). `SimulationRunner.Passengers.cs`; the chronicle's
   `OwnStoresEaten`; tests `PassengerTests`. Share or not (2026-12-12): `event.morning_passenger_stores`, a morning
   question once their own food is gone (subject pick `hungry_passenger`, effect `passengerShare`: share, short, pay;
-  `CampaignState.PassengerShare`, saved). Not yet: the passengers' own troubles (the factor's loyalties, the
-  friar's quarrels).
+  `CampaignState.PassengerShare`, saved). Their own troubles (2026-12-12): six events in
+  `data/events/passengers.json`, rolled on dice of their own (`trigger.ownDice`) so no other event's dice move.
+  All of §3 is built.
 
 ## Where things stand
 

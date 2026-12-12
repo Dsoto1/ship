@@ -202,6 +202,13 @@ Save with **Cmd + S** and load with **Cmd + L** at any point, or from the menu (
       the hands think the better of you), or pay for what they eat (coin into the purse; the passenger likes you
       less). Asked once a voyage; the passenger's card says which it is
       (`--menu=none --hire=6 --passengers=person.marta --sea --seadays=2 --event=event.morning_passenger_stores`).
+- [ ] **The passengers' own troubles:** each passenger has something of their own at sea, once a voyage. Varzi
+      copies the stores book and the course into a Ligurese ledger; Father Anselmo asks on a Sunday that the hands
+      hear Mass, and on short rations rebukes you before them all; Don Fernán gives orders in the waist in a gale;
+      Catalina tells the forecastle the water is not fit to wash fish in; Marta offers to put the chafed rigging
+      right. Try `--passengers=person.anselmo --sea --seadays=2 --event=event.anselmo_sunday` (and
+      `event.varzi_ledger`, `event.anselmo_rebuke`, `event.ulloa_orders`, `event.catalina_water`,
+      `event.marta_splice` with that passenger aboard).
 
 ## 0a. Menus and saving
 

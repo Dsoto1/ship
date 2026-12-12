@@ -1,0 +1,578 @@
+// The passengers' own troubles (CREW_PROPOSAL §3): events written for those who take passage, about who they
+// are. Each rolls on dice of its own ("ownDice"), so none of them shifts the dice the other events see.
+[
+ {
+  "id": "event.varzi_ledger",
+  "title": "The factor's ledger",
+  "text": "The purser comes aft, red in the face. {subject} has been at the stores book again, and copies everything into a ledger of his own: the casks, the biscuit, the course, the noon positions. In Ligurese, which the purser cannot read.",
+  "trigger": {
+   "chancePerDay": 0.3,
+   "minDay": 5,
+   "once": true,
+   "ownDice": true,
+   "subject": {
+    "person": "person.varzi"
+   }
+  },
+  "choices": [
+   {
+    "id": "let",
+    "text": "Let him keep his ledger",
+    "success": {
+     "text": "\"The house likes to know where its money sails, Captain.\" {subject} bows a little and goes on writing. The purser goes forward muttering.",
+     "effects": [
+      {
+       "relationship": {
+        "from": "subject",
+        "to": "captain",
+        "dimension": "Trust",
+        "amount": 6
+       }
+      },
+      {
+       "relationship": {
+        "from": "crew",
+        "to": "captain",
+        "dimension": "Respect",
+        "amount": -2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "read",
+    "text": "Take the ledger and have it read to you",
+    "success": {
+     "text": "Prices, mostly: what the Garza paid for her biscuit, what embrawood fetches in Liguria. And a line about you, which {subject} translates without being asked: 'The captain is a careful man, and may be relied upon.' He takes the ledger back. He does not show it to you again.",
+     "effects": [
+      {
+       "relationship": {
+        "from": "subject",
+        "to": "captain",
+        "dimension": "Trust",
+        "amount": -10
+       }
+      },
+      {
+       "relationship": {
+        "from": "subject",
+        "to": "captain",
+        "dimension": "Affection",
+        "amount": -4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "accounts",
+    "text": "Have him keep the ship's accounts as well",
+    "check": {
+     "skill": "skill.negotiation",
+     "who": "subject",
+     "base": 0.4,
+     "perLevel": 0.1
+    },
+    "success": {
+     "text": "{subject} takes the purser's book in hand, and in a week it balances for the first time since La Bocana. The purser hates him for it, and eats better than he did.",
+     "effects": [
+      {
+       "relationship": {
+        "from": "subject",
+        "to": "captain",
+        "dimension": "Trust",
+        "amount": 8
+       }
+      },
+      {
+       "who": "crew",
+       "grievance": {
+        "cause": "rations",
+        "amount": -8
+       }
+      }
+     ]
+    },
+    "failure": {
+     "text": "{subject} counts every biscuit twice in front of the hands, and they do not like being counted. Something sour is said in the forecastle about Ligurese and moneylenders.",
+     "effects": [
+      {
+       "who": "crew",
+       "grievance": {
+        "cause": "harsh",
+        "amount": 10
+       }
+      },
+      {
+       "relationship": {
+        "from": "crew",
+        "to": "subject",
+        "dimension": "Affection",
+        "amount": -6
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "event.anselmo_sunday",
+  "title": "The Lord's day",
+  "text": "It is Sunday. {subject} asks, before the hands, that they be let off the pumps and the braces for an hour to hear Mass on deck. The mate wants the ship worked as on any other day.",
+  "trigger": {
+   "chancePerDay": 1.5,
+   "sunday": true,
+   "minDay": 6,
+   "once": true,
+   "ownDice": true,
+   "weather": [
+    "weather.calm",
+    "weather.fair",
+    "weather.fresh"
+   ],
+   "subject": {
+    "person": "person.anselmo"
+   }
+  },
+  "choices": [
+   {
+    "id": "mass",
+    "text": "Heave to for Mass",
+    "success": {
+     "text": "The ship lies quiet with her topsail to the mast, and {subject} says Mass at the capstan with a sea running under it. The hardest men aboard kneel on the wet deck. Afterwards the work goes faster.",
+     "effects": [
+      {
+       "leagues": -4
+      },
+      {
+       "who": "crew",
+       "needs": {
+        "stress": -8
+       }
+      },
+      {
+       "relationship": {
+        "from": "subject",
+        "to": "captain",
+        "dimension": "Affection",
+        "amount": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "short",
+    "text": "Prayers at the change of the watch, and short",
+    "check": {
+     "skill": "skill.persuasion",
+     "who": "subject",
+     "base": 0.5,
+     "perLevel": 0.08
+    },
+    "success": {
+     "text": "{subject} keeps it to the length of a psalm, and the hands come off watch to it and go below the better for it.",
+     "effects": [
+      {
+       "who": "crew",
+       "needs": {
+        "stress": -4
+       }
+      },
+      {
+       "relationship": {
+        "from": "subject",
+        "to": "captain",
+        "dimension": "Trust",
+        "amount": 4
+       }
+      }
+     ]
+    },
+    "failure": {
+     "text": "{subject} does not keep it short, and the mate rings the bell over him. Two hands laugh. The old man finishes the prayer to the end, and does not look at you at supper.",
+     "effects": [
+      {
+       "relationship": {
+        "from": "subject",
+        "to": "captain",
+        "dimension": "Trust",
+        "amount": -6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "no",
+    "text": "The ship cannot keep Sundays",
+    "success": {
+     "text": "\"The sea does not, certainly.\" {subject} says his office alone at the taffrail, and some of the hands find reasons to coil down lines near him.",
+     "effects": [
+      {
+       "relationship": {
+        "from": "subject",
+        "to": "captain",
+        "dimension": "Trust",
+        "amount": -8
+       }
+      },
+      {
+       "relationship": {
+        "from": "crew",
+        "to": "captain",
+        "dimension": "Respect",
+        "amount": 2
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "event.anselmo_rebuke",
+  "title": "The priest speaks up",
+  "text": "The hands are on short allowance, and {subject} says before them all that a captain who starves his people will answer for it, here or after. The deck goes very quiet.",
+  "trigger": {
+   "chancePerDay": 0.6,
+   "minDay": 3,
+   "once": true,
+   "ownDice": true,
+   "rationing": true,
+   "subject": {
+    "person": "person.anselmo"
+   }
+  },
+  "choices": [
+   {
+    "id": "private",
+    "text": "Take him aft and hear him out",
+    "success": {
+     "text": "In the cabin he is gentler. \"I know why, Captain. They do not. Tell them, and they will bear it.\" You tell them, at the change of the watch, and they bear it.",
+     "effects": [
+      {
+       "relationship": {
+        "from": "subject",
+        "to": "captain",
+        "dimension": "Trust",
+        "amount": 6
+       }
+      },
+      {
+       "who": "crew",
+       "grievance": {
+        "cause": "rations",
+        "amount": -10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "agree",
+    "text": "Agree with him, before them all",
+    "success": {
+     "text": "\"Father Anselmo is right: it is hard. It is also why we will all reach the coast.\" A murmur goes round the waist, not unfriendly. They think a little less of your nerve and a little more of you.",
+     "effects": [
+      {
+       "who": "crew",
+       "needs": {
+        "stress": -5
+       }
+      },
+      {
+       "relationship": {
+        "from": "crew",
+        "to": "captain",
+        "dimension": "Respect",
+        "amount": -3
+       }
+      },
+      {
+       "relationship": {
+        "from": "subject",
+        "to": "captain",
+        "dimension": "Affection",
+        "amount": 8
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "below",
+    "text": "Order him below",
+    "success": {
+     "text": "{subject} goes, without a word. The hands watch him go, and then they watch you.",
+     "effects": [
+      {
+       "relationship": {
+        "from": "subject",
+        "to": "captain",
+        "dimension": "Trust",
+        "amount": -12
+       }
+      },
+      {
+       "who": "crew",
+       "grievance": {
+        "cause": "harsh",
+        "amount": 12
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "event.ulloa_orders",
+  "title": "A gentleman's orders",
+  "text": "It is blowing hard, and the hands in the waist are slow to the braces. {subject} is among them, sword and all, giving orders as if it were a field at Corvera. Some of them are obeying him.",
+  "trigger": {
+   "chancePerDay": 1.5,
+   "once": true,
+   "ownDice": true,
+   "weather": [
+    "weather.gale",
+    "weather.storm"
+   ],
+   "subject": {
+    "person": "person.ulloa"
+   }
+  },
+  "choices": [
+   {
+    "id": "mine",
+    "text": "Tell him the deck is yours",
+    "success": {
+     "text": "\"Don Fernán. Below, if you please.\" He looks at you a long moment, then bows and goes. The hands jump to it for the mate after that.",
+     "effects": [
+      {
+       "relationship": {
+        "from": "subject",
+        "to": "captain",
+        "dimension": "Trust",
+        "amount": -6
+       }
+      },
+      {
+       "relationship": {
+        "from": "crew",
+        "to": "captain",
+        "dimension": "Respect",
+        "amount": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "waist",
+    "text": "Let him have the waist",
+    "check": {
+     "skill": "skill.leadership",
+     "who": "subject",
+     "base": 0.25,
+     "perLevel": 0.12
+    },
+    "success": {
+     "text": "He has commanded frightened men before. The braces come round together, the yards with them, and nobody goes over the side. \"Captain,\" he says afterwards, wet to the skin, and nothing else.",
+     "effects": [
+      {
+       "who": "crew",
+       "needs": {
+        "stress": -4
+       }
+      },
+      {
+       "relationship": {
+        "from": "subject",
+        "to": "captain",
+        "dimension": "Trust",
+        "amount": 8
+       }
+      },
+      {
+       "relationship": {
+        "from": "crew",
+        "to": "subject",
+        "dimension": "Respect",
+        "amount": 6
+       }
+      }
+     ]
+    },
+    "failure": {
+     "text": "He gives a soldier's order to a sailor's rope, and the main brace is let go when it should have been hauled. The yard slams round and something carries away aloft.",
+     "effects": [
+      {
+       "ship": {
+        "rigging": -6
+       }
+      },
+      {
+       "relationship": {
+        "from": "crew",
+        "to": "captain",
+        "dimension": "Respect",
+        "amount": -4
+       }
+      },
+      {
+       "relationship": {
+        "from": "crew",
+        "to": "subject",
+        "dimension": "Respect",
+        "amount": -6
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "event.catalina_water",
+  "title": "The fishwife's complaint",
+  "text": "{subject} has tasted the ship's water and says, loudly, to anyone within a cable, that she would not wash fish in it, and that the hands drink better in the forecastle than the passengers aft. Some of the hands are nodding.",
+  "trigger": {
+   "chancePerDay": 0.35,
+   "minDay": 8,
+   "once": true,
+   "ownDice": true,
+   "subject": {
+    "person": "person.catalina"
+   }
+  },
+  "choices": [
+   {
+    "id": "let",
+    "text": "Let her say it",
+    "success": {
+     "text": "She says it all, twice. By supper half the forecastle is saying it too.",
+     "effects": [
+      {
+       "who": "crew",
+       "grievance": {
+        "cause": "rations",
+        "amount": 8
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "cask",
+    "text": "Broach a cask for the passengers",
+    "requiresItem": "item.water",
+    "requiresAmount": 20,
+    "success": {
+     "text": "A fresh cask is broached aft. {subject} tastes it, says it will do, and tells the forecastle so, just as loudly.",
+     "effects": [
+      {
+       "item": "item.water",
+       "amount": -20
+      },
+      {
+       "relationship": {
+        "from": "subject",
+        "to": "captain",
+        "dimension": "Trust",
+        "amount": 8
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "quiet",
+    "text": "Ask Paco to quiet her",
+    "success": {
+     "text": "Paco tries. You hear the rest of it through the deck planking, most of it about Paco.",
+     "effects": [
+      {
+       "relationship": {
+        "from": "subject",
+        "to": "captain",
+        "dimension": "Affection",
+        "amount": -6
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "event.marta_splice",
+  "title": "The ropemaker's eye",
+  "text": "{subject} has been running the Garza's lines through her fingers again. She comes aft with a frayed end of the main sheet: half the running rigging is chafed through, she says, and she could put it right in a week, if the bosun would let a woman at his ropes.",
+  "trigger": {
+   "chancePerDay": 0.35,
+   "minDay": 5,
+   "once": true,
+   "ownDice": true,
+   "weather": [
+    "weather.calm",
+    "weather.fair",
+    "weather.fresh"
+   ],
+   "subject": {
+    "person": "person.marta"
+   }
+  },
+  "choices": [
+   {
+    "id": "work",
+    "text": "Let her work the lines",
+    "success": {
+     "text": "She splices and serves and whips from dawn to dark. The bosun watches for two days, then starts handing her the marline spike before she asks.",
+     "effects": [
+      {
+       "ship": {
+        "rigging": 8
+       }
+      },
+      {
+       "relationship": {
+        "from": "crew",
+        "to": "subject",
+        "dimension": "Respect",
+        "amount": 6
+       }
+      },
+      {
+       "relationship": {
+        "from": "subject",
+        "to": "captain",
+        "dimension": "Affection",
+        "amount": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "no",
+    "text": "The rigging is the bosun's",
+    "success": {
+     "text": "\"As you say, Captain.\" She coils the frayed end down very neatly, where you will see it.",
+     "effects": [
+      {
+       "relationship": {
+        "from": "subject",
+        "to": "captain",
+        "dimension": "Affection",
+        "amount": -4
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
+]
