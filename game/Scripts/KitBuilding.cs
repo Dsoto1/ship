@@ -8,8 +8,8 @@ namespace Expedition.Game;
 /// wall piece is 2 m wide and a storey (3 m) high, its outer face toward +Z, with the window, shutters or
 /// door set into its opening as separate pieces. A house's front and sides are laid out in whole pieces at
 /// their own width, with narrow plain strips at the ends taking up what is left, so windows and doors are
-/// never stretched. The roof runs along the street, its gables at the sides. A trial (--kit): see
-/// docs/BUILDINGS_KIT.md.
+/// never stretched. The roof runs along the street, its gables at the sides. On by default; --kit=off
+/// builds the old houses from boxes. See docs/BUILDINGS_KIT.md.
 /// </summary>
 public static class KitBuilding
 {
@@ -20,10 +20,10 @@ public static class KitBuilding
     // The roofs the kit has, by footprint (across, deep).
     private static readonly (int Across, int Deep)[] Roofs = [(4, 4), (4, 6), (4, 8), (6, 6), (6, 8), (6, 10), (8, 8), (8, 10)];
 
-    /// <summary>True when the trial is on: ordinary houses are built from the kit.</summary>
-    public static bool Enabled { get; set; }
+    /// <summary>True when ordinary houses are built from the kit (the default).</summary>
+    public static bool Enabled { get; set; } = true;
 
-    /// <summary>With the trial on, only every other house is built from the kit, to compare them side by side.</summary>
+    /// <summary>With the kit on, only every other house is built from the kit, to compare them side by side.</summary>
     public static bool Alternate { get; set; }
 
     private static int _asked;

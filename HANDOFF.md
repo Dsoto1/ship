@@ -73,7 +73,7 @@ ARRAY_MAX. View screenshots before you claim a visual change works.
 **Launch flags** (everything after the `--`) are listed in `docs/PLAYTEST.md`. Useful ones:
 - `--testdeck`, `--ashore=coast.punta_ceniza`, `--camphours=N`, `--meeting=none|privateer`;
 - `--raise=…`, `--give=item:n`, `--charter=…`, `--learn=…`, `--trust=…`, `--panel=…`;
-- `--menu=title|pause|settings|none`, `--kit` / `--kit=alternate`;
+- `--menu=title|pause|settings|none`, `--kit=off` / `--kit=alternate`;
 - `--look=x,z`, `--zoom=n`, `--advance=n`, `--screenshot=path`.
 
 With no flags, the game opens on the title screen.
@@ -96,7 +96,7 @@ Everything in `docs/MILESTONES.md` up to and including these, newest last:
   - walk clips matched to ground speed;
   - 35 cm room walls without flicker, and rooms open early.
 - **House fronts:** laid out in bays, with windows, doors and other detail.
-- **Building kit trial:** Quaternius Medieval Village MegaKit (CC0), behind `--kit`.
+- **Building kit:** Quaternius Medieval Village MegaKit (CC0), the default for ordinary port houses (`--kit=off` for the old ones).
   See `docs/BUILDINGS_KIT.md`.
 - **One story (2026-12-11), from the owner's "the game feels disjointed":**
   - the charter letter opens a voyage (`CharterView.cs`, `--opening`);

@@ -1,10 +1,10 @@
-# Trial: houses from the Medieval Village MegaKit
+# Houses from the Medieval Village MegaKit
 
-The port's ordinary houses can be built from the modular pieces of Quaternius's Medieval Village MegaKit
-(CC0, credited in `game/Assets/CREDITS.md`) instead of from boxes. It is a trial, off by default.
+The port's ordinary houses are built from the modular pieces of Quaternius's Medieval Village MegaKit
+(CC0, credited in `game/Assets/CREDITS.md`) instead of from boxes. This is the default (owner's decision, 2026-12-12).
 
-- `--kit`: every ordinary house (two storeys or more, not a room you can enter, not the sail loft) is a kit house.
-- `--kit=alternate`: every other house, to compare the two side by side.
+- `--kit=off`: the old houses built from boxes, for comparison.
+- `--kit=alternate`: every other house from the kit, to compare the two side by side.
 
 `game/Scripts/KitBuilding.cs` assembles a house from 2 m wall pieces (a 3 m storey). Each wall is laid out in
 whole pieces at their own width, centred, with a narrow plain strip at either end for what is left over, so

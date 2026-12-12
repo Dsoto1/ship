@@ -234,15 +234,14 @@ Launch with nothing after the `--` (or Godot's Run button).
 - [ ] **The tavern:** thin walls, framed doorway, the inside shows as you reach the door, no flicker.
 - [ ] **House fronts:** no beams across windows or doors; windows set back with sills and shutters.
 
-## 0c. Port houses from the free kit (trial)
+## 0c. Port houses from the free kit (the default)
 
 ```
 -- --menu=none --kit=alternate
 ```
 
 - [ ] Every other house is built from the kit; no gaps or floating pieces.
-- [ ] With `--kit` instead, every ordinary house is, and the game runs smoothly.
-- [ ] Which do you prefer, and why?
+- [ ] With no flag, every ordinary house is from the kit, and the game runs smoothly; `--kit=off` gives the old ones.
 
 ## 1. Workplaces (step W)
 
