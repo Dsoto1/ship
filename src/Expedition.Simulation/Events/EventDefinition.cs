@@ -29,8 +29,33 @@ public sealed record EventDefinition
 /// <summary>When an event may fire. All conditions given must hold; then it fires with the chance per day.</summary>
 public sealed record EventTrigger
 {
-    /// <summary>Chance of firing in a day when its conditions hold (checked hourly).</summary>
-    public required double ChancePerDay { get; init; }
+    /// <summary>Chance of firing in a day when its conditions hold (checked hourly). Not used for morning questions.</summary>
+    public double ChancePerDay { get; init; }
+
+    /// <summary>
+    /// A morning question: put to the captain by the officer of the watch at 08:00, not by chance. One a
+    /// morning: of those whose conditions hold, the highest <see cref="Priority"/>, then the one least
+    /// lately asked. Its subject is the officer of the watch; <see cref="Subject"/> may pick another.
+    /// </summary>
+    public bool Morning { get; init; }
+
+    /// <summary>For morning questions: asked before those of lower priority.</summary>
+    public int Priority { get; init; }
+
+    /// <summary>Only with this weather foreseen as the next.</summary>
+    public IReadOnlyList<string>? WeatherComing { get; init; }
+
+    /// <summary>Only with at least this many aboard sick.</summary>
+    public int? SickAtLeast { get; init; }
+
+    /// <summary>Only when the ship is fouler than this (cleanliness 0..100).</summary>
+    public double? CleanlinessBelow { get; init; }
+
+    /// <summary>Only when the ship is cleaner than this.</summary>
+    public double? CleanlinessAbove { get; init; }
+
+    /// <summary>Only under one of these sail plans.</summary>
+    public IReadOnlyList<SailPlan>? SailPlans { get; init; }
 
     /// <summary>Not before this day of the voyage (1 is the first).</summary>
     public int MinDay { get; init; } = 1;
@@ -72,12 +97,16 @@ public sealed record SubjectRule
     /// <summary>
     /// <c>crew</c> (anyone able except the captain), <c>anyone</c> (including the captain), <c>stressed</c>
     /// (stress at least <see cref="MinStress"/>), or <c>feud</c> (two people who think badly of each other:
-    /// subject and other).
+    /// subject and other). For morning questions, the other person: <c>weariest</c> (fatigue at least
+    /// <see cref="MinFatigue"/>) or <c>sickest</c>.
     /// </summary>
     public string Pick { get; init; } = "crew";
 
     /// <summary>For <c>stressed</c>: the least stress that counts.</summary>
     public double MinStress { get; init; } = 60;
+
+    /// <summary>For <c>weariest</c>: the least fatigue that counts.</summary>
+    public double MinFatigue { get; init; } = 60;
 
     /// <summary>Only people from here, for example "Lusara".</summary>
     public string? Origin { get; init; }
@@ -197,6 +226,9 @@ public sealed record EventEffect
 
     /// <summary>A promise the captain makes, broken if its cause is not put right in time.</summary>
     public PromiseEffect? Promise { get; init; }
+
+    /// <summary>Cleanliness gained (positive) or lost (negative): the ship aired and scrubbed, or let go.</summary>
+    public double Cleanliness { get; init; }
 
     /// <summary>A sail order given.</summary>
     public Voyage.SailPlan? SailPlan { get; init; }

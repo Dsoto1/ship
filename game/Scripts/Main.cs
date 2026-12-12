@@ -268,6 +268,15 @@ public partial class Main : Node3D
 
             // The decision's own consequences are in the outcome text; do not repeat them as alerts.
             _chronicleSeen = _runner.Campaign.Chronicle.Entries.Count;
+            if (_hud.QuestionShowing)
+            {
+                // A morning question is answered and done: the reply is a line, and the day goes on.
+                _hud.HideEvent();
+                _hud.Toast(resolution.Text);
+                CarryOn();
+                return;
+            }
+
             _hud.ShowEventOutcome(resolution.Choice, resolution.Succeeded, resolution.Text);
         };
         _hud.EventClosed += () =>
@@ -1313,6 +1322,10 @@ public partial class Main : Node3D
                 case Key.H: _hud.TogglePanel(PanelId.Ship); break;
                 case Key.L: _hud.TogglePanel(PanelId.Chronicle); break;
                 case Key.M: _hud.TogglePanel(PanelId.Chart); break;
+                case Key.Escape when _hud.QuestionShowing && _runner.OfferedChoices().FirstOrDefault() is { } asIs:
+                    // Esc leaves things as they are.
+                    _hud.DeveloperChoose(asIs.Choice.Id);
+                    break;
                 case Key.Escape:
                     _profiler.Close();
                     // Back out one layer at a time: the open screen, then the card (§48), then the menu.
@@ -1626,7 +1639,14 @@ public partial class Main : Node3D
                 : offered.Chance is { } chance ? SimulationRunner.ChanceInWords(chance) : null;
             return (offered.Choice.Id, text, offered.Available, note);
         }).ToList();
-        _hud.ShowEvent(description.Title, description.Text, choices);
+        var question = _content.Events.TryGetValue(_runner.Campaign.PendingEvent!.DefinitionId, out var definition) && definition.Trigger.Morning;
+        if (question && _runner.Campaign.PendingEvent!.Subject is { } officer)
+        {
+            // The officer of the watch has come aft: the camera finds the one asking.
+            Focus(officer);
+        }
+
+        _hud.ShowEvent(description.Title, description.Text, choices, question);
         if (_developerChoice is { } developerChoice)
         {
             _developerChoice = null;

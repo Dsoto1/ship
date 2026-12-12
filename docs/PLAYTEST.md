@@ -153,6 +153,21 @@ Save with **Cmd + S** and load with **Cmd + L** at any point, or from the menu (
       tools and seed beyond the ship's chest, the credit (+) first and what is wanting (−) after.
 - [ ] **Skimp and see:** sail without buying tools or seed, and the card says so.
 
+## New: a more active voyage, part 1 (2026-12-12)
+
+```
+-- --menu=none --hire=6 --sea --seadays=6
+-- --menu=none --hire=6 --sea --seadays=2 --event=event.morning_fair
+```
+
+- [ ] **Slowing for moments:** at 60× or faster, a hand's story of an evening, the stores counted or a skill
+      learned drops the speed to 1× for a few seconds, then it goes back. Settings: "Slow to 1× for what happens on
+      deck, then go on" turns it off. Choosing a speed yourself cancels the return.
+- [ ] **The morning question:** at 08:00 at sea the officer of the watch (the best seaman on deck) asks one thing,
+      low on the screen, with the camera on whoever asks: weather coming, the water low, the sick below, a hand worn out,
+      or a fair morning to scrub. The first answer leaves things as they are, and Esc gives it. The reply is a
+      line, and the day goes on.
+
 ## 0a. Menus and saving
 
 Launch with nothing after the `--` (or Godot's Run button).

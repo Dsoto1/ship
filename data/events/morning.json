@@ -1,0 +1,91 @@
+// The morning question (docs/VOYAGE_PROPOSAL.md §1): at 08:00 the officer of the watch ({subject}) comes
+// aft with one question, drawn from how things stand. Not by chance: of those whose conditions hold, the
+// highest priority, then the one least lately asked. The first choice always leaves things as they are,
+// and is what Esc gives. {other} is the hand the question is about (weariest or sickest), if any.
+[
+  {
+    "id": "event.morning_weather",
+    "title": "Weather to windward",
+    "text": "{subject} comes aft at the change of the watch. \"The sky to windward is greasy, sir, and the swell has shifted. It will blow before the day is out. Shall I take in sail while it is easy work?\"",
+    "trigger": { "morning": true, "priority": 3, "weatherComing": ["weather.gale", "weather.storm"], "cooldownDays": 1 },
+    "choices": [
+      { "id": "as_is", "text": "Carry on as she is", "success": { "text": "\"Aye, sir.\" {subject} goes forward and looks at the sky again." } },
+      {
+        "id": "reef", "text": "Shorten sail now, and strike the topmasts",
+        "success": {
+          "text": "The topsails come in and the hands go aloft in daylight, on a quiet deck, to send the topmasts down.",
+          "effects": [ { "sailPlan": "Normal" }, { "who": "subject", "order": "task.strike_topmasts" }, { "who": "crew", "grievance": { "cause": "danger", "amount": -20 } } ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "event.morning_water",
+    "title": "The water",
+    "text": "{subject} has been sounding the casks. \"Twelve days of water at full allowance, sir, maybe fewer. Do we go on short allowance from today?\"",
+    "trigger": { "morning": true, "priority": 2, "waterDaysBelow": 14, "rationing": false, "cooldownDays": 2 },
+    "choices": [
+      { "id": "as_is", "text": "Full allowance still", "success": { "text": "\"Aye, sir.\" The dipper goes round as before." } },
+      {
+        "id": "short", "text": "Short allowance from today",
+        "success": { "text": "The order goes round with the first dipper. Nobody likes it; everybody understands it.", "effects": [ { "rationing": true }, { "who": "crew", "needs": { "stress": 3 } } ] }
+      }
+    ]
+  },
+  {
+    "id": "event.morning_sick",
+    "title": "The sick below",
+    "text": "\"{other} is lying in the 'tween decks, sir, in the stink of the bilge, and no better for it. Shall we rig a sail over the waist and bring the sick up into the air?\"",
+    "trigger": { "morning": true, "priority": 1, "sickAtLeast": 1, "weather": ["weather.calm", "weather.fair", "weather.fog", "weather.fresh"], "cooldownDays": 2, "subject": { "pick": "sickest" } },
+    "choices": [
+      { "id": "as_is", "text": "Leave them where they are", "success": { "text": "{other} stays below. {subject} says nothing more about it." } },
+      {
+        "id": "awning", "text": "Rig the awning and bring them up",
+        "success": {
+          "text": "An old topsail goes over the boom, and {other} is carried up into the shade and the clean air.",
+          "effects": [
+            { "who": "other", "health": 4, "needs": { "stress": -10 } },
+            { "who": "subject", "order": "task.tend_sick" },
+            { "relationship": { "from": "crew", "to": "captain", "dimension": "Affection", "amount": 3 } }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "event.morning_weary",
+    "title": "Worn out",
+    "text": "\"{other} was asleep standing at the helm, sir: no proper rest in days. Let {other} sleep through the forenoon? We would be a hand short on deck.\"",
+    "trigger": { "morning": true, "priority": 1, "cooldownDays": 2, "subject": { "pick": "weariest", "minFatigue": 70 } },
+    "choices": [
+      { "id": "as_is", "text": "{other} stands the watch like the rest", "success": { "text": "{other} stands the watch, slowly." } },
+      {
+        "id": "rest", "text": "Let {other} sleep",
+        "success": {
+          "text": "{other} is asleep before {subject} has finished saying so.",
+          "effects": [ { "who": "other", "order": "task.rest" }, { "relationship": { "from": "other", "to": "captain", "dimension": "Affection", "amount": 5 } } ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "event.morning_fair",
+    "title": "A fair morning",
+    "text": "{subject} comes aft. \"Fair weather, sir, and a dry deck. Will you have the hold aired and below scrubbed out while it holds, or every hand at the sails?\"",
+    "trigger": { "morning": true, "weather": ["weather.calm", "weather.fair"], "cleanlinessBelow": 90, "cooldownDays": 2 },
+    "choices": [
+      { "id": "as_is", "text": "Carry on as we are", "success": { "text": "\"Aye, sir.\"" } },
+      {
+        "id": "scrub", "text": "Air the hold and scrub below",
+        "success": {
+          "text": "The hatches come off, the bedding goes up into the rigging, and the decks below are scrubbed with sand and vinegar.",
+          "effects": [ { "cleanliness": 12 }, { "who": "crew", "needs": { "fatigue": 6 } } ]
+        }
+      },
+      {
+        "id": "press", "text": "Every hand at the sails: crack on",
+        "success": { "text": "Everything she will carry goes up. She heels and runs.", "effects": [ { "sailPlan": "PressOn" } ] }
+      }
+    ]
+  }
+]

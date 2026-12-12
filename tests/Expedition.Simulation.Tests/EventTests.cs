@@ -90,9 +90,10 @@ public class EventTests
         while (runner.Campaign.Voyage!.Outcome == Voyage.VoyageOutcome.UnderWay && runner.Campaign.Clock.Day < 40)
         {
             runner.Advance(60);
-            if (runner.Campaign.PendingEvent is not null)
+            if (runner.Campaign.PendingEvent is { } pending)
             {
-                count++;
+                // The morning questions are asked each day by design (MorningQuestionTests); these are the rest.
+                count += Shipped.Events[pending.DefinitionId].Trigger.Morning ? 0 : 1;
                 runner.ResolveEvent(runner.OfferedChoices().First(c => c.Available).Choice.Id);
             }
         }

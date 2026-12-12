@@ -106,7 +106,13 @@ Everything in `docs/MILESTONES.md` up to and including these, newest last:
     story in port (`docs/THREADS.md`);
   - what the preparation bought: the stores counted ten days out, and a tally on the landing card
     (`docs/PREPARATION_PAYOFF.md`).
-  Still proposed: a more active voyage (`docs/VOYAGE_PROPOSAL.md`, waiting for the owner's choices).
+- **A more active voyage (2026-12-12; the owner chose "all recs" in `docs/VOYAGE_PROPOSAL.md`, built in the order
+  5, 1, 2, 3, 4):**
+  - 5a: time slows to 1× for moments on deck, then goes back (`Main.SlowForMoment`; a setting, on by default);
+  - 1a: the morning question at 08:00 (`data/events/morning.json`; `trigger.morning`, asked without dice so the
+    other events roll as before; `SimulationRunner.AskMorningQuestion`, `MorningOfficer`; shown low as a strip,
+    `Hud.QuestionShowing`, Esc = the first answer, "as_is");
+  - next: 2a events staged on deck, 3a weather you can see coming, 4a a passage with a shape.
 
 ## What to do next: the owner's playtest results
 

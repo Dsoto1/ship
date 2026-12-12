@@ -520,9 +520,18 @@ public sealed class GameContent
             errors.Add($"{where}: unknown weather in trigger.");
         }
 
-        if (definition.Trigger.Subject is { Pick: not ("crew" or "anyone" or "stressed" or "feud") })
+        if (definition.Trigger.Morning
+                ? definition.Trigger.Subject is { Pick: not ("weariest" or "sickest") }
+                : definition.Trigger.Subject is { Pick: not ("crew" or "anyone" or "stressed" or "feud") })
         {
-            errors.Add($"{where}: subject pick must be crew, anyone, stressed or feud.");
+            errors.Add(definition.Trigger.Morning
+                ? $"{where}: a morning question's subject pick must be weariest or sickest (the officer asks)."
+                : $"{where}: subject pick must be crew, anyone, stressed or feud.");
+        }
+
+        if (definition.Trigger.WeatherComing?.Any(w => Voyage?.Weathers.All(known => known.Id != w) ?? true) == true)
+        {
+            errors.Add($"{where}: unknown weather in weatherComing.");
         }
 
         if (definition.Trigger.Subject?.Trait is { } trait && !Traits.ContainsKey(trait))

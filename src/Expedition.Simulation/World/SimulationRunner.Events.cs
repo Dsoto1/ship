@@ -14,48 +14,139 @@ public sealed partial class SimulationRunner
     /// <summary>Hours that must pass after one event before another can fire, so crises do not pile up.</summary>
     public const int HoursBetweenEvents = 8;
 
+    /// <summary>The hour the officer of the watch comes aft with the morning question.</summary>
+    public const int MorningHour = 8;
+
     // Checked on the hour while at sea and nothing is waiting for the captain.
     private void ConsiderEvents()
     {
         if (Campaign.Clock.Tick % SimulationClock.TicksPerHour != 0 || Campaign.PendingEvent is not null
-            || Campaign.Voyage is not { Outcome: VoyageOutcome.UnderWay } ship || Content.Events.Count == 0
-            || Campaign.Clock.Tick - Campaign.LastEventTick < HoursBetweenEvents * SimulationClock.TicksPerHour)
+            || Campaign.Voyage is not { Outcome: VoyageOutcome.UnderWay } ship || Content.Events.Count == 0)
         {
             return;
         }
 
         var day = Campaign.Clock.Day + 1;
         var water = SupplyForecast().WaterDays;
-        foreach (var definition in Content.Events.Values.OrderBy(e => e.Id, StringComparer.Ordinal))
+        if (Campaign.Clock.Tick - Campaign.LastEventTick >= HoursBetweenEvents * SimulationClock.TicksPerHour)
         {
-            // Roll for every event every hour, eligible or not, so one event's conditions never change
-            // the dice another event sees.
-            var roll = Campaign.Randomness.Events.NextDouble();
-            var trigger = definition.Trigger;
-            Campaign.EventHistory.TryGetValue(definition.Id, out var history);
-            if (roll >= trigger.ChancePerDay / 24 || day < trigger.MinDay
-                || (trigger.Weather is { } weathers && !weathers.Contains(ship.WeatherId))
-                || (trigger.WaterDaysBelow is { } below && water >= below)
-                || (trigger.BilgeAbove is { } bilge && ship.Bilge <= bilge)
-                || (trigger.Rationing is { } rationing && rationing != Campaign.Rationing)
-                || (trigger.LeaguesBelow is { } leagues && ship.LeaguesRemaining >= leagues)
-                || (history is not null && (trigger.Once
-                    || Campaign.Clock.Tick - history.LastTick < trigger.CooldownDays * SimulationClock.TicksPerDay)))
+            foreach (var definition in Content.Events.Values.OrderBy(e => e.Id, StringComparer.Ordinal))
+            {
+                // Morning questions are not rolled for: leaving them out keeps every other event's dice as
+                // they were.
+                if (definition.Trigger.Morning)
+                {
+                    continue;
+                }
+
+                // Roll for every event every hour, eligible or not, so one event's conditions never change
+                // the dice another event sees.
+                var roll = Campaign.Randomness.Events.NextDouble();
+                if (roll >= definition.Trigger.ChancePerDay / 24 || !Holds(definition, ship, day, water))
+                {
+                    continue;
+                }
+
+                if (!PickInvolved(definition.Trigger.Subject, out var subject, out var other) || !KnownFits(definition.Trigger, subject))
+                {
+                    continue;
+                }
+
+                Campaign.RaiseEvent(new PendingEvent(definition.Id, subject, other, Campaign.Clock.Tick));
+                return;
+            }
+        }
+
+        if (Campaign.Clock.Tick % SimulationClock.TicksPerDay == MorningHour * SimulationClock.TicksPerHour)
+        {
+            AskMorningQuestion(Content.Events.Values
+                .Where(e => e.Trigger.Morning && Holds(e, ship, day, water))
+                .OrderByDescending(e => e.Trigger.Priority)
+                .ThenBy(e => Campaign.EventHistory.TryGetValue(e.Id, out var asked) ? asked.LastTick : long.MinValue)
+                .ThenBy(e => e.Id, StringComparer.Ordinal));
+        }
+    }
+
+    private bool Holds(EventDefinition definition, VoyageState ship, long day, double water)
+    {
+        var trigger = definition.Trigger;
+        Campaign.EventHistory.TryGetValue(definition.Id, out var history);
+        return day >= trigger.MinDay
+               && (trigger.Weather is not { } weathers || weathers.Contains(ship.WeatherId))
+               && (trigger.WeatherComing is not { } coming || (ship.NextWeatherId is { } next && coming.Contains(next)))
+               && (trigger.WaterDaysBelow is not { } below || water < below)
+               && (trigger.BilgeAbove is not { } bilge || ship.Bilge > bilge)
+               && (trigger.Rationing is not { } rationing || rationing == Campaign.Rationing)
+               && (trigger.LeaguesBelow is not { } leagues || ship.LeaguesRemaining < leagues)
+               && (trigger.SailPlans is not { } plans || plans.Contains(ship.SailPlan))
+               && (trigger.CleanlinessBelow is not { } foul || Campaign.Life.Cleanliness < foul)
+               && (trigger.CleanlinessAbove is not { } clean || Campaign.Life.Cleanliness > clean)
+               && (trigger.SickAtLeast is not { } sick || SickAboard().Count >= sick)
+               && (history is null || (!trigger.Once
+                   && Campaign.Clock.Tick - history.LastTick >= trigger.CooldownDays * SimulationClock.TicksPerDay));
+    }
+
+    private bool KnownFits(EventTrigger trigger, CharacterId? subject) =>
+        subject is not { } about || (trigger.Known.All(t => Campaign.Knowledge.Assess(about, t) is not null)
+                                     && trigger.NotKnown.All(t => Campaign.Knowledge.Assess(about, t) is null));
+
+    private List<Character> SickAboard() =>
+        Campaign.Crew.Where(c => c.SurvivalState is SurvivalState.Alive or SurvivalState.Incapacitated && Illnesses(c).Any())
+            .OrderBy(c => c.Id).ToList();
+
+    // At 08:00 the officer of the watch comes aft with one question, drawn from how things stand. Picked
+    // in order, not by chance: the most pressing, then the one least lately asked.
+    private void AskMorningQuestion(IEnumerable<EventDefinition> questions)
+    {
+        if (MorningOfficer() is not { } officer)
+        {
+            return;
+        }
+
+        foreach (var question in questions)
+        {
+            CharacterId? other = null;
+            if (question.Trigger.Subject is { } rule)
+            {
+                var pool = Campaign.Crew.Where(c => c.Id != officer && c.Id != Campaign.CaptainId).ToList();
+                var picked = rule.Pick switch
+                {
+                    "weariest" => pool.Where(c => c.SurvivalState == SurvivalState.Alive && c.Needs.Fatigue >= rule.MinFatigue)
+                        .OrderByDescending(c => c.Needs.Fatigue).ThenBy(c => c.Id).FirstOrDefault(),
+                    "sickest" => SickAboard().Where(c => c.Id != officer && c.Id != Campaign.CaptainId)
+                        .OrderBy(c => c.Health.Value).ThenBy(c => c.Id).FirstOrDefault(),
+                    _ => null,
+                };
+                if (picked is null)
+                {
+                    continue;
+                }
+
+                other = picked.Id;
+            }
+
+            if (!KnownFits(question.Trigger, officer))
             {
                 continue;
             }
 
-            if (!PickInvolved(trigger.Subject, out var subject, out var other)
-                || (subject is { } about && (trigger.Known.Any(t => Campaign.Knowledge.Assess(about, t) is null)
-                                             || trigger.NotKnown.Any(t => Campaign.Knowledge.Assess(about, t) is not null))))
-            {
-                continue;
-            }
-
-            Campaign.RaiseEvent(new PendingEvent(definition.Id, subject, other, Campaign.Clock.Tick));
+            Campaign.RaiseEvent(new PendingEvent(question.Id, officer, other, Campaign.Clock.Tick), spaces: false);
             return;
         }
     }
+
+    /// <summary>
+    /// Who comes aft with the morning question: the best seaman of the watch on deck, not the captain; or
+    /// the best seaman able, if no watches are set.
+    /// </summary>
+    public CharacterId? MorningOfficer() =>
+        Campaign.Crew
+            .Where(c => c.CanWork && c.Id != Campaign.CaptainId)
+            .OrderByDescending(c => OnDeck(c.Id))
+            .ThenByDescending(c => c.Skills.Get("skill.seamanship"))
+            .ThenBy(c => c.Id)
+            .Select(c => (CharacterId?)c.Id)
+            .FirstOrDefault();
 
     /// <summary>
     /// Developer tool for testing and screenshots: raises an event now, whatever its chance, day,
@@ -73,9 +164,14 @@ public sealed partial class SimulationRunner
             return CommandResult.Rejected("Events happen at sea, one at a time.");
         }
 
-        if (!PickInvolved(definition.Trigger.Subject, out var subject, out var other)
-            || (subject is { } about && (definition.Trigger.Known.Any(t => Campaign.Knowledge.Assess(about, t) is null)
-                                         || definition.Trigger.NotKnown.Any(t => Campaign.Knowledge.Assess(about, t) is not null))))
+        if (definition.Trigger.Morning)
+        {
+            var before = Campaign.PendingEvent;
+            AskMorningQuestion([definition]);
+            return Campaign.PendingEvent is not null && before is null ? CommandResult.Ok() : CommandResult.Rejected($"No one aboard fits '{eventId}'.");
+        }
+
+        if (!PickInvolved(definition.Trigger.Subject, out var subject, out var other) || !KnownFits(definition.Trigger, subject))
         {
             return CommandResult.Rejected($"No one aboard fits '{eventId}'.");
         }
@@ -315,6 +411,11 @@ public sealed partial class SimulationRunner
         if (effect.Rationing is { } rationing)
         {
             SetRationing(rationing);
+        }
+
+        if (effect.Cleanliness != 0)
+        {
+            Campaign.Life.Cleanliness = Math.Clamp(Campaign.Life.Cleanliness + effect.Cleanliness, 0, 100);
         }
 
         if (effect.Grievance is { } grievance)

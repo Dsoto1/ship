@@ -516,8 +516,9 @@ public partial class Hud : CanvasLayer
     }
 
     /// <summary>Opens an event: its story and the captain's choices, with their odds. A rare modal (§54).</summary>
-    public void ShowEvent(string title, string text, IReadOnlyList<(string Id, string Text, bool Available, string? Note)> choices)
+    public void ShowEvent(string title, string text, IReadOnlyList<(string Id, string Text, bool Available, string? Note)> choices, bool question = false)
     {
+        _eventQuestion = question;
         _eventTitle.Text = title;
         _eventText.Text = text;
         foreach (var child in _eventChoices.GetChildren())
@@ -527,7 +528,14 @@ public partial class Hud : CanvasLayer
 
         foreach (var (id, label, available, note) in choices)
         {
-            var button = Ui.Button(note is null ? label : $"{label}   ({note})", available ? "" : $"Not possible: {note}", () => EventChoiceMade?.Invoke(id));
+            // A morning question's first answer leaves things as they are, and is what Esc gives.
+            var shown = note is null ? label : $"{label}   ({note})";
+            if (question && id == choices[0].Id)
+            {
+                shown += "   (Esc)";
+            }
+
+            var button = Ui.Button(shown, available ? "" : $"Not possible: {note}", () => EventChoiceMade?.Invoke(id));
             button.Disabled = !available;
             button.Alignment = HorizontalAlignment.Left;
             button.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -3018,10 +3026,30 @@ public partial class Hud : CanvasLayer
     private VBoxContainer _eventBody = null!;
     private Button _eventTuck = null!;
     private bool _eventTucked;
+    private bool _eventQuestion;
 
-    // Tucked: just its title, at the top of the screen, with a button to bring it back.
+    /// <summary>True while a morning question is up: shown low, like talk on deck, not as a card.</summary>
+    public bool QuestionShowing => _event.Visible && _eventQuestion;
+
+    // Tucked: just its title, at the top of the screen, with a button to bring it back. A morning question
+    // sits low in the middle instead, like the dialogue strip, and is never tucked.
     private void TuckEvent(bool tucked)
     {
+        if (_eventQuestion)
+        {
+            _eventTucked = false;
+            _eventBody.Visible = true;
+            _eventTuck.Visible = false;
+            _eventTitle.AddThemeFontSizeOverride("font_size", Ui.TextHeading);
+            _event.AnchorTop = _event.AnchorBottom = 1f;
+            _event.OffsetTop = _event.OffsetBottom = -Ui.AboveTabBar - 40;
+            _event.GrowVertical = Control.GrowDirection.Begin;
+            _event.ResetSize();
+            return;
+        }
+
+        _eventTuck.Visible = true;
+        _event.GrowVertical = Control.GrowDirection.End;
         _eventTucked = tucked;
         _eventBody.Visible = !tucked;
         _eventTuck.Text = tucked ? "Show" : "Hide";

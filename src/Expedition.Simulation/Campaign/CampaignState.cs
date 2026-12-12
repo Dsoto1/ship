@@ -118,10 +118,14 @@ public sealed class CampaignState
     internal bool NoteSpoilage(string itemId) => _spoilageNoted.Add(itemId);
 
     /// <summary>Makes an event wait for the captain and counts it.</summary>
-    internal void RaiseEvent(Events.PendingEvent pending)
+    internal void RaiseEvent(Events.PendingEvent pending, bool spaces = true)
     {
         PendingEvent = pending;
-        LastEventTick = pending.Tick;
+        if (spaces)
+        {
+            LastEventTick = pending.Tick;
+        }
+
         _eventHistory[pending.DefinitionId] = new Events.EventRecord(
             (_eventHistory.TryGetValue(pending.DefinitionId, out var record) ? record.Count : 0) + 1, pending.Tick);
     }
