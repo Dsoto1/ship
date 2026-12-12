@@ -114,7 +114,10 @@ Everything in `docs/MILESTONES.md` up to and including these, newest last:
     `Hud.QuestionShowing`, Esc = the first answer, "as_is");
   - 2a: events about someone acted out on deck (`stage` on each event: aft, face, aloft, overboard, lying, mast,
     card; `Main.StageEvent`, the `_stage` overrides in the figure loop; the strip from 1a);
-  - next: 3a weather you can see coming, 4a a passage with a shape.
+  - 3a: the omen builds as a blow nears (`Main`, `omen`), hands aloft in the shrouds for the topmasts and the
+    rigging (`ShipView.InMainShrouds`), and some gales pass astern (`SimulationRunner.PassesAstern`, decided from
+    the seed and the hour so the weather's dice are untouched; `storms.passAsternChance`);
+  - next: 4a a passage with a shape.
 
 ## What to do next: the owner's playtest results
 

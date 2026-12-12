@@ -172,6 +172,10 @@ Save with **Cmd + S** and load with **Cmd + L** at any point, or from the menu (
       deck, the refusers at the mainmast), the camera finds them, and the text and choices come up low on the screen.
       Events about no one (a strange sail, dolphins) keep the card. Try `--event=event.man_overboard`,
       `--event=event.foul_water`, and with Pascual signed on `--event=event.pascual_aloft`.
+- [ ] **Weather you can see coming:** once a gale or storm is foreseen ("Heavy weather coming"), the swell builds
+      and the sky greys more each hour until it breaks. Hands striking the topmasts or mending rigging are seen up
+      in the main shrouds (`--event=event.morning_weather --choose=reef`). About three gales in ten pass astern
+      after all ("It passed astern"): then the topmasts struck early only cost her speed. A storm never passes.
 
 ## 0a. Menus and saving
 

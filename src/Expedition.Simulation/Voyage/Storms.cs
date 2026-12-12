@@ -63,6 +63,18 @@ public sealed record StormRules
     /// <summary>How many hours before a gale or storm its signs are seen.</summary>
     public double WarningHours { get; init; } = 6;
 
+    /// <summary>
+    /// The chance a foreseen gale (not a storm: below <see cref="PassesBelowSeaState"/>) passes astern after all:
+    /// a dark line and a lash of rain, and then a fresh breeze. Preparing early is then time spent for nothing.
+    /// </summary>
+    public double PassAsternChance { get; init; } = 0.3;
+
+    /// <summary>See <see cref="PassAsternChance"/>.</summary>
+    public double PassesBelowSeaState { get; init; } = 2.5;
+
+    /// <summary>The weather a blow that passes astern leaves.</summary>
+    public string PassedWeather { get; init; } = "weather.fresh";
+
     /// <summary>Heavy weather from this sea state (a gale is 2): preparations count, leaks burst, cargo shifts.</summary>
     public double HeavySeaState { get; init; } = 1.8;
 

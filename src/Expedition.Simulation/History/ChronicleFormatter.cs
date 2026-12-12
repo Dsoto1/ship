@@ -62,6 +62,7 @@ public sealed partial class ChronicleFormatter(CampaignState campaign, GameConte
             ChronicleEntryKind.Confided => entry.Get(ChronicleParameters.Reason) ?? "",
             ChronicleEntryKind.Provisioned => "The hold as she sailed, stowed and counted.",
             ChronicleEntryKind.StoresReported => entry.Get(ChronicleParameters.Reason) ?? "",
+            ChronicleEntryKind.PassedAstern => $"The {Bare(WeatherName(entry.Get(ChronicleParameters.From)))} passed astern: a dark line on the water, a lash of rain, and then {WeatherName(entry.Get(ChronicleParameters.To))}.",
             ChronicleEntryKind.CrewPaidOff => $"{who} was paid off, took a sea chest down the gangway, and will not sail with you now.",
             ChronicleEntryKind.ConvoyWarning => $"The Chamber's notice: the convoy sails at dawn, in {entry.Get(ChronicleParameters.Level)} hours.",
             ChronicleEntryKind.LeadHeard => Lead(entry.Get(ChronicleParameters.To)) is { } lead
@@ -323,6 +324,9 @@ public sealed partial class ChronicleFormatter(CampaignState campaign, GameConte
     private Voyage.Island? Island(string? id) => content.Voyage?.Route?.Islands.FirstOrDefault(i => i.Id == id);
 
     private string IslandName(ChronicleEntry entry) => Island(entry)?.Name ?? "the island";
+
+    // "a gale" → "gale", for "the gale".
+    private static string Bare(string name) => name.StartsWith("a ", StringComparison.Ordinal) ? name[2..] : name;
 
     /// <summary>The name of a kind of weather, for example "a gale".</summary>
     public string WeatherName(string? id) =>

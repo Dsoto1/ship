@@ -26,10 +26,32 @@ public sealed partial class SimulationRunner
         if (ship.NextWeatherId is { } foreseen)
         {
             ship.NextWeatherId = null;
-            return foreseen;
+            return PassesAstern(foreseen, weather) ?? foreseen;
         }
 
         return RollWeather(weather);
+    }
+
+    // A gale foreseen may pass astern after all (VOYAGE_PROPOSAL §3): decided apart from the weather's own
+    // dice, from the seed and the hour, so every other roll stays as it was. Returns the weather it leaves.
+    private string? PassesAstern(string foreseen, WeatherDefinition weather)
+    {
+        if (Content.Voyage is not { } rules || rules.Weathers.All(w => w.Id != rules.Storms.PassedWeather))
+        {
+            return null;
+        }
+
+        var storms = rules.Storms;
+        var coming = rules.Weather(foreseen);
+        if (coming.SeaState < storms.HeavySeaState || coming.SeaState >= storms.PassesBelowSeaState
+            || coming.SeaState <= weather.SeaState + 0.3
+            || new SimulationRandom(Campaign.Seed ^ (ulong)Campaign.Clock.Tick, 0x9e3779b97f4a7c15UL).NextDouble() >= storms.PassAsternChance)
+        {
+            return null;
+        }
+
+        Campaign.Record(ChronicleEntryKind.PassedAstern, [new(ChronicleParameters.From, foreseen), new(ChronicleParameters.To, storms.PassedWeather)]);
+        return storms.PassedWeather;
     }
 
     private string RollWeather(WeatherDefinition weather)

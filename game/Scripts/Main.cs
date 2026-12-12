@@ -655,9 +655,11 @@ public partial class Main : Node3D
         var step = Mathf.Clamp((float)delta * 0.6f, 0, 1);
         // The signs of a blow coming (VOYAGE §20): a long swell gets up and the sky greys ahead of it,
         // once the hands have read them.
+        // They build as it nears (VOYAGE_PROPOSAL §3): faint when first read, heavy in the last hour or two.
         var omen = voyage?.NextWeatherId is { } coming && _content.Voyage?.Weathers.FirstOrDefault(w => w.Id == coming) is { SeaState: >= 2 } foreseen
-                   && weather is not null && foreseen.SeaState > weather.SeaState + 0.3 ? 1f : 0f;
-        _seaState = Mathf.Lerp(_seaState, (float)(weather?.SeaState ?? 0.8) + 0.35f * omen, step);
+                   && weather is not null && foreseen.SeaState > weather.SeaState + 0.3
+            ? Mathf.Clamp(1f - (voyage.WeatherUntilTick - _runner.Campaign.Clock.Tick) / (float)SimulationClock.TicksPerHour / 8f, 0.3f, 1f) : 0f;
+        _seaState = Mathf.Lerp(_seaState, (float)(weather?.SeaState ?? 0.8) + 0.5f * omen, step);
         _seaFog = Mathf.Lerp(_seaFog, (float)(weather?.Fog ?? 0), step * 0.5f);
         // The port's weather (R2d): stone wets quickly in rain and dries slowly, fog and wind come and go.
         var portWeather = _runner.PortWeather;
@@ -666,7 +668,7 @@ public partial class Main : Node3D
         _portFog = Mathf.MoveToward(_portFog, (float)(portWeather?.Fog ?? 0), (float)delta * 0.08f);
         _portWind = Mathf.MoveToward(_portWind, (float)(portWeather?.Wind ?? 0), (float)delta * 0.2f);
         // A shower greys the sky a little, even in fair weather.
-        _gloom = Mathf.Lerp(_gloom, _runner.Campaign.Port is not null ? (float)(portWeather?.Gloom ?? 0) : Mathf.Max((float)(weather?.Gloom ?? 0) + 0.15f * omen, _runner.Raining ? 0.35f : 0f), step);
+        _gloom = Mathf.Lerp(_gloom, _runner.Campaign.Port is not null ? (float)(portWeather?.Gloom ?? 0) : Mathf.Max((float)(weather?.Gloom ?? 0) + 0.4f * omen, _runner.Raining ? 0.35f : 0f), step);
         var targetSink = voyage is null ? 0f : voyage.Outcome == Expedition.Simulation.Voyage.VoyageOutcome.Foundered ? 3.2f : (float)voyage.Bilge / 100f * 0.8f;
         _sink = Mathf.Lerp(_sink, targetSink, Mathf.Clamp((float)delta * 0.4f, 0, 1));
         if (_gloom > 0.75f && speed > 0 && _flicker.NextDouble() < delta * 0.12)
@@ -903,7 +905,19 @@ public partial class Main : Node3D
                     stageWalking = along < 1 && part.From.DistanceTo(part.To) > 0.3f;
                 }
 
+                // Work aloft (VOYAGE_PROPOSAL §3): the topmasts struck or the rigging mended, seen done in the main
+                // shrouds, one above another, once they have reached the mast.
+                var aloftHand = !staged && standAt is null && definition?.Id is "task.strike_topmasts" or "task.repair_rigging"
+                                && _runner.Campaign.Voyage is not null && placement.LocationId != SimulationRunner.CampLocation
+                                && placement.LocationId != _runner.Content.Port?.Location;
+                if (aloftHand)
+                {
+                    var above = _runner.Campaign.ActiveTasks.Count(t => t.Key.Value < id.Value && t.Value.DefinitionId == definition!.Id);
+                    standAt = _deck.InMainShrouds(3f + 1.1f * Math.Min(above, 3));
+                }
+
                 var pose = staged ? (stageWalking ? Pose.Walking : part.Pose)
+                    : aloftHand ? Pose.Roping
                     : signing ? Pose.Talking
                     : inBoat ? Pose.Sitting
                     : arriving && standAt is not null ? (character.SurvivalState == SurvivalState.Incapacitated ? Pose.Lying : Pose.Standing)
@@ -926,7 +940,7 @@ public partial class Main : Node3D
                 var isCaptain = id == _runner.Campaign.CaptainId;
                 figure.Refresh(character, placement, drawTick, id == _selected, Hud.Activity(_runner, character),
                     isCaptain, pose, (float)delta, staged ? 1f : animationRate,
-                    inBoat || (staged && part.Afloat) ? (_, _) => standAt!.Value.Y : onPort ? _port.HeightAt : onShore ? _camp.HeightAt : _deck.HeightAt, carrying,
+                    inBoat || aloftHand || (staged && part.Afloat) ? (_, _) => standAt!.Value.Y : onPort ? _port.HeightAt : onShore ? _camp.HeightAt : _deck.HeightAt, carrying,
                     showLabel: !_departure.Playing && !_arrival.Playing && (!inPort || isCaptain || id == _hovered), shownName: inPort ? PortHud.KnownName(_runner, id) : null,
                     facing: staged ? part.Face : spot is null ? null : FacingAt(location, spot),
                     inRain: (onPort && _runner.RainingInPort && definition?.Id != "task.shelter") || (onShore && _runner.Raining), standAt: standAt,
@@ -1804,6 +1818,7 @@ public partial class Main : Node3D
                 ChronicleEntryKind.NotTheDestination => (Severity.Urgent, AutoPause.Landfall, "This is not Punta Ceniza"),
                 ChronicleEntryKind.StruckTheCoast => (Severity.Critical, AutoPause.ShipDamage, "She has struck"),
                 ChronicleEntryKind.StormWarning => (Severity.Urgent, AutoPause.Weather, "Heavy weather coming"),
+                ChronicleEntryKind.PassedAstern => (Severity.Information, AutoPause.Weather, "It passed astern"),
                 ChronicleEntryKind.LeakSprung => (Severity.Urgent, AutoPause.ShipDamage, "A leak sprung"),
                 ChronicleEntryKind.LeakReopened => (Severity.Urgent, AutoPause.ShipDamage, "A plug has burst"),
                 ChronicleEntryKind.CargoShifted => (Severity.Attention, AutoPause.ShipDamage, "Cargo shifted"),

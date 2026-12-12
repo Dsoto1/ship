@@ -350,4 +350,7 @@ public enum ChronicleEntryKind
 
     /// <summary>Some days out, the stores counted: what is keeping and what is not (parameters: reason = the report, level = days out).</summary>
     StoresReported,
+
+    /// <summary>A blow foreseen passed astern after all (parameters: from = the weather foreseen, to = the weather it left).</summary>
+    PassedAstern,
 }
