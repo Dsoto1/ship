@@ -268,9 +268,11 @@ public partial class Main : Node3D
 
             // The decision's own consequences are in the outcome text; do not repeat them as alerts.
             _chronicleSeen = _runner.Campaign.Chronicle.Entries.Count;
-            if (_hud.QuestionShowing)
+            if (_morningAsked)
             {
                 // A morning question is answered and done: the reply is a line, and the day goes on.
+                _morningAsked = false;
+                _stage.Clear();
                 _hud.HideEvent();
                 _hud.Toast(resolution.Text);
                 CarryOn();
@@ -281,6 +283,7 @@ public partial class Main : Node3D
         };
         _hud.EventClosed += () =>
         {
+            _stage.Clear();
             _hud.HideEvent();
             CarryOn();
         };
@@ -890,7 +893,18 @@ public partial class Main : Node3D
                     standAt = standAt.Value with { Y = _camp.HeightAt(standAt.Value.X, standAt.Value.Z) };
                 }
 
-                var pose = signing ? Pose.Talking
+                // An event acted out on deck: walking to their place, then as the event has them.
+                var staged = _stage.TryGetValue(id, out var part);
+                var stageWalking = false;
+                if (staged)
+                {
+                    var along = Mathf.Clamp((float)((_elapsed - _stageStarted) / StageWalkSeconds), 0, 1);
+                    standAt = part.From.Lerp(part.To, along * along * (3 - 2 * along));
+                    stageWalking = along < 1 && part.From.DistanceTo(part.To) > 0.3f;
+                }
+
+                var pose = staged ? (stageWalking ? Pose.Walking : part.Pose)
+                    : signing ? Pose.Talking
                     : inBoat ? Pose.Sitting
                     : arriving && standAt is not null ? (character.SurvivalState == SurvivalState.Incapacitated ? Pose.Lying : Pose.Standing)
                     : _runner.Singing == id ? Pose.Waving
@@ -906,15 +920,15 @@ public partial class Main : Node3D
                 // Indoors out of sight, or in a room the captain is not in (the roof is on).
                 var inside = character.Membership == Membership.Local && (_runner.IsIndoors(id) || (_runner.RoomOf(id) is { } room && room != captainRoom));
                 // In the departure the captain leaves the quay when he goes up the gangway (R2e).
-                figure.Visible = arriving ? standAt is not null : standAt is not null || character.SurvivalState != SurvivalState.Missing && !inside && !(id == _runner.Campaign.CaptainId && _departure.Boarded && _departure.Playing);
+                figure.Visible = staged || arriving ? standAt is not null : standAt is not null || character.SurvivalState != SurvivalState.Missing && !inside && !(id == _runner.Campaign.CaptainId && _departure.Boarded && _departure.Playing);
                 var onPort = placement.LocationId == _runner.Content.Port?.Location;
                 var onShore = placement.LocationId == SimulationRunner.CampLocation;
                 var isCaptain = id == _runner.Campaign.CaptainId;
                 figure.Refresh(character, placement, drawTick, id == _selected, Hud.Activity(_runner, character),
-                    isCaptain, pose, (float)delta, animationRate,
-                    inBoat ? (_, _) => standAt!.Value.Y : onPort ? _port.HeightAt : onShore ? _camp.HeightAt : _deck.HeightAt, carrying,
+                    isCaptain, pose, (float)delta, staged ? 1f : animationRate,
+                    inBoat || (staged && part.Afloat) ? (_, _) => standAt!.Value.Y : onPort ? _port.HeightAt : onShore ? _camp.HeightAt : _deck.HeightAt, carrying,
                     showLabel: !_departure.Playing && !_arrival.Playing && (!inPort || isCaptain || id == _hovered), shownName: inPort ? PortHud.KnownName(_runner, id) : null,
-                    facing: spot is null ? null : FacingAt(location, spot),
+                    facing: staged ? part.Face : spot is null ? null : FacingAt(location, spot),
                     inRain: (onPort && _runner.RainingInPort && definition?.Id != "task.shelter") || (onShore && _runner.Raining), standAt: standAt,
                     place: onPort || onShore ? null : _deck.Place,
                     pace: (float)((location.WalkCellsPerMinute ?? _runner.Content.Rules.WalkCellsPerMinute) / SimulationClock.MinutesPerTick * Math.Max(speed, 0.5) * _runner.WalkPace(id)),
@@ -1322,7 +1336,7 @@ public partial class Main : Node3D
                 case Key.H: _hud.TogglePanel(PanelId.Ship); break;
                 case Key.L: _hud.TogglePanel(PanelId.Chronicle); break;
                 case Key.M: _hud.TogglePanel(PanelId.Chart); break;
-                case Key.Escape when _hud.QuestionShowing && _runner.OfferedChoices().FirstOrDefault() is { } asIs:
+                case Key.Escape when _morningAsked && _hud.EventShowing && _runner.OfferedChoices().FirstOrDefault() is { } asIs:
                     // Esc leaves things as they are.
                     _hud.DeveloperChoose(asIs.Choice.Id);
                     break;
@@ -1617,6 +1631,83 @@ public partial class Main : Node3D
         }
     }
 
+    // An event acted out on deck (docs/VOYAGE_PROPOSAL.md §2): where each person in it goes and how they
+    // stand there, whether they are off the deck (aloft, in the water), which way they face, and where they
+    // set out from. Presentation only; cleared when the event closes.
+    private readonly Dictionary<CharacterId, (Vector3 From, Vector3 To, Pose Pose, bool Afloat, Vector2? Face)> _stage = [];
+    private double _stageStarted;
+    private bool _morningAsked;
+    private const float StageWalkSeconds = 1.8f;
+
+    private bool StageEvent(Expedition.Simulation.Events.EventDefinition definition, Expedition.Simulation.Events.PendingEvent pending)
+    {
+        _stage.Clear();
+        if (definition.Stage == "card" || _runner.Campaign.Camp is not null || _runner.Campaign.Voyage is null
+            || pending.Subject is not { } subject || !_figures.TryGetValue(subject, out var subjectFigure)
+            || _runner.Campaign.CaptainId is not { } captainId || !_figures.TryGetValue(captainId, out var captainFigure))
+        {
+            return false;
+        }
+
+        // Where someone is by the simulation, not as drawn (the figures may not be placed yet).
+        Vector3 Where(CharacterId id) => _runner.Campaign.Placements.TryGetValue(id, out var placed)
+            && placed.CellAt(_runner.Campaign.Clock.Tick) is var cell ? _deck.Place(cell.X, cell.Y) : _figures[id].Position;
+
+        // The stern is aft (larger Z): someone come to the captain stands just forward of them, facing aft.
+        var captain = Where(captainId);
+        Vector3 Deck(Vector3 p) => p with { Y = _deck.HeightAt(p.X, p.Z) };
+        var toCaptain = new Vector2(0, 1);
+        var from = Where(subject);
+        switch (definition.Stage)
+        {
+            case "face":
+                var mid = Deck(captain + new Vector3(0, 0, -3.5f));
+                _stage[subject] = (from, Deck(mid + new Vector3(-0.65f, 0, 0)), Pose.Talking, false, new Vector2(1, 0));
+                if (pending.Other is { } other && _figures.TryGetValue(other, out var otherFigure))
+                {
+                    _stage[other] = (Where(other), Deck(mid + new Vector3(0.65f, 0, 0)), Pose.Talking, false, new Vector2(-1, 0));
+                }
+
+                break;
+            case "aloft":
+                _stage[subject] = (from, _deck.InMainShrouds(3.2f), Pose.Roping, true, new Vector2(-1, 0));
+                break;
+            case "overboard":
+                // In the foam astern, off the quarter: there at once, as the sea took them.
+                var sea = new Vector3(_deck.CentreX + _deck.HalfBeam + 1.2f, SeaAndSky.WaterLevel - 1.25f, _deck.Length.Stern - 0.5f);
+                _stage[subject] = (sea, sea, Pose.Waving, true, new Vector2(0, -1));
+                break;
+            case "lying":
+                _stage[subject] = (from, from, Pose.Lying, false, null);
+                break;
+            case "mast":
+                _stage[subject] = (from, Deck(_deck.MainmastFoot + new Vector3(0.8f, 0, 0.7f)), Pose.Standing, false, toCaptain);
+                break;
+            default:
+                _stage[subject] = (from, Deck(captain + new Vector3(0, 0, -1.2f)), Pose.Talking, false, toCaptain);
+                if (pending.Other is { } beside && _figures.TryGetValue(beside, out var besideFigure))
+                {
+                    _stage[beside] = (Where(beside), Deck(captain + new Vector3(0.95f, 0, -1.5f)), Pose.Standing, false, toCaptain);
+                }
+
+                break;
+        }
+
+        _stageStarted = _elapsed;
+        var centre = Vector3.Zero;
+        foreach (var part in _stage.Values)
+        {
+            centre += part.To;
+        }
+
+        _selected = subject;
+        _follow = false;
+        // Look a little past them, so they stand in the upper half of the screen, above the strip.
+        var forward = new Vector3(-_camera.Basis.Z.X, 0, -_camera.Basis.Z.Z).Normalized();
+        _camera.Target = centre / _stage.Count - forward * _camera.Size * 0.28f;
+        return true;
+    }
+
     // An event stops the clock until the captain decides.
     private void CheckEvent()
     {
@@ -1639,14 +1730,11 @@ public partial class Main : Node3D
                 : offered.Chance is { } chance ? SimulationRunner.ChanceInWords(chance) : null;
             return (offered.Choice.Id, text, offered.Available, note);
         }).ToList();
-        var question = _content.Events.TryGetValue(_runner.Campaign.PendingEvent!.DefinitionId, out var definition) && definition.Trigger.Morning;
-        if (question && _runner.Campaign.PendingEvent!.Subject is { } officer)
-        {
-            // The officer of the watch has come aft: the camera finds the one asking.
-            Focus(officer);
-        }
-
-        _hud.ShowEvent(description.Title, description.Text, choices, question);
+        var definition = _content.Events[_runner.Campaign.PendingEvent!.DefinitionId];
+        _morningAsked = definition.Trigger.Morning;
+        // Acted out on deck (2a): whoever it is about goes where it happens, and the camera finds them.
+        var staged = StageEvent(definition, _runner.Campaign.PendingEvent!);
+        _hud.ShowEvent(description.Title, description.Text, choices, strip: staged || _morningAsked, escFirst: _morningAsked);
         if (_developerChoice is { } developerChoice)
         {
             _developerChoice = null;

@@ -151,6 +151,7 @@
   {
     "id": "event.tome_seaman",
     "title": "The convict in the blow",
+    "stage": "aloft",
     "text": "In the worst of it a sheet parts and the main course thunders loose. Before anyone is told, {subject}, who swore in port he had never set foot on a deck, is at the clew with the sheet's end in his fist, taking a turn round the cleat the way only a seaman does it.",
     "trigger": { "chancePerDay": 2, "minDay": 2, "once": true, "weather": ["weather.gale", "weather.storm"], "subject": { "person": "person.tome" } },
     "choices": [
@@ -192,6 +193,7 @@
   {
     "id": "event.pascual_aloft",
     "title": "Frozen in the shrouds",
+    "stage": "aloft",
     "text": "It is blowing up and the topsail must come in. {subject}, who told you in port of two years in the coasting trade, goes up the ratlines with the rest, stops at the top, and does not move again. He is holding on with both arms, face against the shrouds, and will not look down.",
     "trigger": { "chancePerDay": 1.5, "minDay": 2, "once": true, "weather": ["weather.fresh", "weather.gale"], "subject": { "person": "person.pascual" } },
     "choices": [

@@ -516,9 +516,9 @@ public partial class Hud : CanvasLayer
     }
 
     /// <summary>Opens an event: its story and the captain's choices, with their odds. A rare modal (§54).</summary>
-    public void ShowEvent(string title, string text, IReadOnlyList<(string Id, string Text, bool Available, string? Note)> choices, bool question = false)
+    public void ShowEvent(string title, string text, IReadOnlyList<(string Id, string Text, bool Available, string? Note)> choices, bool strip = false, bool escFirst = false)
     {
-        _eventQuestion = question;
+        _eventQuestion = strip;
         _eventTitle.Text = title;
         _eventText.Text = text;
         foreach (var child in _eventChoices.GetChildren())
@@ -530,7 +530,7 @@ public partial class Hud : CanvasLayer
         {
             // A morning question's first answer leaves things as they are, and is what Esc gives.
             var shown = note is null ? label : $"{label}   ({note})";
-            if (question && id == choices[0].Id)
+            if (escFirst && id == choices[0].Id)
             {
                 shown += "   (Esc)";
             }
@@ -3028,11 +3028,11 @@ public partial class Hud : CanvasLayer
     private bool _eventTucked;
     private bool _eventQuestion;
 
-    /// <summary>True while a morning question is up: shown low, like talk on deck, not as a card.</summary>
-    public bool QuestionShowing => _event.Visible && _eventQuestion;
+    /// <summary>True while an event is shown low, like talk on deck (staged, or a morning question), not as a card.</summary>
+    public bool StripShowing => _event.Visible && _eventQuestion;
 
-    // Tucked: just its title, at the top of the screen, with a button to bring it back. A morning question
-    // sits low in the middle instead, like the dialogue strip, and is never tucked.
+    // Tucked: just its title, at the top of the screen, with a button to bring it back. An event acted out on
+    // deck sits low in the middle instead, like the dialogue strip, and is never tucked.
     private void TuckEvent(bool tucked)
     {
         if (_eventQuestion)

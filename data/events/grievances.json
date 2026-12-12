@@ -99,6 +99,7 @@
   {
     "id": "event.refusal",
     "title": "They will not turn to",
+    "stage": "mast",
     "text": "{subject} stands at the foot of the mainmast with their arms folded, and others with them. They will pump to save their own lives, and that is all, until something is done.",
     "trigger": { "chancePerDay": 0, "subject": { "pick": "crew" } },
     "choices": [

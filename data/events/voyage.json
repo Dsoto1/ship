@@ -5,6 +5,7 @@
   {
     "id": "event.man_overboard",
     "title": "Man overboard!",
+    "stage": "overboard",
     "text": "A sea comes green over the rail and takes {subject} with it. You see a head in the foam astern, lose it, then see it again.",
     "trigger": { "chancePerDay": 0.1, "weather": ["weather.fresh", "weather.gale", "weather.storm"], "cooldownDays": 9, "subject": { "pick": "crew" } },
     "choices": [
@@ -78,6 +79,7 @@
   {
     "id": "event.fever",
     "title": "Fever",
+    "stage": "lying",
     "text": "{subject} has not touched a biscuit since the fever came on, and is hot to the touch and shivering in the sun.",
     "trigger": { "chancePerDay": 0.5, "minDay": 2, "cooldownDays": 6, "subject": { "pick": "crew", "condition": "condition.fever" } },
     "choices": [
@@ -103,6 +105,7 @@
   {
     "id": "event.quarrel",
     "title": "A knife drawn",
+    "stage": "face",
     "text": "Shouting by the mainmast: {subject} and {other} are at each other over a missing ration, and a knife has come out.",
     "trigger": { "chancePerDay": 0.14, "minDay": 3, "cooldownDays": 10, "subject": { "pick": "feud" } },
     "choices": [

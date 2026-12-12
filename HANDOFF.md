@@ -112,7 +112,9 @@ Everything in `docs/MILESTONES.md` up to and including these, newest last:
   - 1a: the morning question at 08:00 (`data/events/morning.json`; `trigger.morning`, asked without dice so the
     other events roll as before; `SimulationRunner.AskMorningQuestion`, `MorningOfficer`; shown low as a strip,
     `Hud.QuestionShowing`, Esc = the first answer, "as_is");
-  - next: 2a events staged on deck, 3a weather you can see coming, 4a a passage with a shape.
+  - 2a: events about someone acted out on deck (`stage` on each event: aft, face, aloft, overboard, lying, mast,
+    card; `Main.StageEvent`, the `_stage` overrides in the figure loop; the strip from 1a);
+  - next: 3a weather you can see coming, 4a a passage with a shape.
 
 ## What to do next: the owner's playtest results
 

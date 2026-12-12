@@ -68,6 +68,18 @@ public partial class ShipView : Node3D
     /// <summary>Widest half beam, for the wake.</summary>
     public float HalfBeam { get; private set; }
 
+    /// <summary>The foot of the mainmast on deck (the middle mast of three), for staging events.</summary>
+    public Vector3 MainmastFoot => _mastFeet.Count == 0 ? new Vector3(CentreX, 0, (Length.Bow + Length.Stern) / 2)
+        : _mastFeet[_mastFeet.Count >= 3 ? 1 : _mastFeet.Count - 1];
+
+    /// <summary>A place in the main shrouds on the near (starboard) side, <paramref name="height"/> above the deck.</summary>
+    public Vector3 InMainShrouds(float height)
+    {
+        var foot = MainmastFoot;
+        var x = CentreX + HalfBeam * 0.85f;
+        return new Vector3(x, HeightAt(x, foot.Z + 0.6f) + height, foot.Z + 0.6f + height * 0.25f);
+    }
+
     /// <summary>Builds the meshes for <paramref name="location"/>, replacing any earlier ones.</summary>
     public void Build(LocationDefinition location)
     {

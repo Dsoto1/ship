@@ -22,6 +22,15 @@ public sealed record EventDefinition
     /// <summary>When it can happen.</summary>
     public required EventTrigger Trigger { get; init; }
 
+    /// <summary>
+    /// How it is acted out on deck (docs/VOYAGE_PROPOSAL.md §2), for an event about someone: <c>aft</c>
+    /// (the default: they come to the captain), <c>face</c> (subject and other squared up amidships),
+    /// <c>aloft</c> (the subject in the main shrouds), <c>overboard</c> (in the water astern), <c>lying</c>
+    /// (laid on deck, the captain's eye on them), <c>mast</c> (at the foot of the mainmast), or <c>card</c>
+    /// (not staged: the card). Events about no one are always the card.
+    /// </summary>
+    public string Stage { get; init; } = "aft";
+
     /// <summary>What the captain can do. At least one.</summary>
     public required IReadOnlyList<EventChoice> Choices { get; init; }
 }

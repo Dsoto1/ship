@@ -529,6 +529,11 @@ public sealed class GameContent
                 : $"{where}: subject pick must be crew, anyone, stressed or feud.");
         }
 
+        if (definition.Stage is not ("aft" or "face" or "aloft" or "overboard" or "lying" or "mast" or "card"))
+        {
+            errors.Add($"{where}: stage must be aft, face, aloft, overboard, lying, mast or card.");
+        }
+
         if (definition.Trigger.WeatherComing?.Any(w => Voyage?.Weathers.All(known => known.Id != w) ?? true) == true)
         {
             errors.Add($"{where}: unknown weather in weatherComing.");

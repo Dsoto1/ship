@@ -167,6 +167,11 @@ Save with **Cmd + S** and load with **Cmd + L** at any point, or from the menu (
       low on the screen, with the camera on whoever asks: weather coming, the water low, the sick below, a hand worn out,
       or a fair morning to scrub. The first answer leaves things as they are, and Esc gives it. The reply is a
       line, and the day goes on.
+- [ ] **Events acted out on deck:** an event about someone is no longer a card. They walk aft to the captain (or go
+      where it happens: in the main shrouds, in the water astern, two hands squared up amidships, the sick laid on
+      deck, the refusers at the mainmast), the camera finds them, and the text and choices come up low on the screen.
+      Events about no one (a strange sail, dolphins) keep the card. Try `--event=event.man_overboard`,
+      `--event=event.foul_water`, and with Pascual signed on `--event=event.pascual_aloft`.
 
 ## 0a. Menus and saving
 
